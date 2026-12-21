@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>«Сплав» — вместе прочнее</title>
+<style>
+  /* Заголовки — ABC Social Cyrillic Extended; Condensed пока заменён Roboto Condensed */
+  @font-face { font-family: "ABC Social Extended"; font-weight: 400; font-style: normal; font-display: block;
+    src: url(data:font/otf;base64,{{ABC_EXT}}) format("opentype"); }
+  @font-face { font-family: "Splav Condensed"; font-weight: 100 900;
+    src: local("ABC Social Cyrillic Condensed Variable Unlicensed Trial"), local("ABC Social Condensed"),
+         url(data:font/woff2;base64,{{RC_CYR}}) format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Splav Condensed"; font-weight: 100 900;
+    src: local("ABC Social Cyrillic Condensed Variable Unlicensed Trial"), local("ABC Social Condensed"),
+         url(data:font/woff2;base64,{{RC_LAT}}) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+
+  :root {
+    --bg: #fafafa;
+    --ink: #202020;
+    /* Material 3 motion: кривые и длительности (m3.material.io/styles/motion) */
+    --m3-emph: cubic-bezier(.2, 0, 0, 1);            /* emphasized — движение в пределах экрана */
+    --m3-emph-in: cubic-bezier(.05, .7, .1, 1);      /* emphasized decelerate — появление */
+    --m3-emph-out: cubic-bezier(.3, 0, .8, .15);     /* emphasized accelerate — исчезновение */
+    --m3-std: cubic-bezier(.2, 0, 0, 1);             /* standard — служебные состояния */
+    --m3-std-in: cubic-bezier(0, 0, 0, 1);           /* standard decelerate */
+    --m3-short3: 150ms; --m3-short4: 200ms; --m3-medium2: 300ms; --m3-medium4: 400ms;
+    --m3-long2: 500ms; --m3-long4: 600ms;
+    --grid: rgba(32, 32, 32, 0.1);
+    --accent: #ff3c00;
+    --pill: rgba(232, 232, 232, 0.8);
+    --invalid: #ff5b5b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { overflow-x: auto; }
+  .hero, .media-section, .about, .who, .app-preview, .features, .faq, .signup, .footer { margin: 0 auto; }
+
+  .hero { position: relative; width: 1440px; height: 794px;
+          background: var(--bg); overflow: hidden; color: var(--ink);
+          -webkit-font-smoothing: antialiased; }
+
+  /* Сетка */
+  .grid { position: absolute; inset: 0; }
+  .grid i { position: absolute; background: var(--grid); }
+  .grid .v { top: 0; width: 1px; height: 794px; }
+  .grid .v.edge { top: 22px; height: 750px; }
+  .grid .h { left: 1px; width: 1439px; height: 1px; }
+
+  .cond { font-family: "Splav Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+          font-weight: 400; line-height: 0.9; white-space: nowrap; }
+
+  .title { position: absolute; left: 192px; top: 228px; width: 1056px;
+           font-family: "ABC Social Extended", sans-serif; font-weight: 400;
+           font-size: {{T_SIZE}}px; line-height: 115.2px; letter-spacing: {{T_LS}}px;
+           text-align: center; white-space: nowrap; transform: translateY({{T_DY}}px); }
+
+
+  .subtitle { position: absolute; left: 50%; top: 522px; transform: translate(calc(-50% + 0.5px), {{S_DY}}px);
+              font-size: {{S_SIZE}}px; letter-spacing: {{S_LS}}px; text-transform: uppercase; }
+
+  .cta { position: absolute; z-index: 3; left: 551.5px; top: 615px; width: 338px; height: 70px;
+         display: flex; align-items: center; justify-content: center;
+         background: var(--accent); border: 0; border-radius: 16px; color: #fff; cursor: pointer;
+         font-size: {{B_SIZE}}px; letter-spacing: {{B_LS}}px; text-transform: uppercase; }
+  /* Hover: буквы по очереди прокручиваются вверх — «змейка»; цвет кнопки не меняется */
+  .cta .label { transform: translateY({{B_DY}}px); }
+  /* Общий эффект прокрутки букв — кнопка и пункты меню */
+  .roll .label { display: flex; }
+  .roll .ch { position: relative; display: block; overflow: hidden;
+             height: 1.2em; line-height: 1.2em; margin-block: -0.15em; }
+  .roll .ch > span { display: block; will-change: transform; }
+  .roll .ch > span::after { content: attr(data-c); position: absolute; left: 0; top: 100%; }
+
+  /* Light Trail (повтор эффекта из Unicorn Studio «Scene 16 (Remix)») */
+  .trail { position: absolute; z-index: 2; left: 0; top: 0; width: 1440px; height: 794px;
+           pointer-events: none; opacity: 0; transition: opacity var(--m3-medium2) var(--m3-std-in); }
+  .trail.ready { opacity: 1; }
+
+  .shape { position: absolute; left: 968.5px; top: 91px; width: 275px; height: 286px; /* ×1.1 — в размер сферы и атома */ pointer-events: none;
+           visibility: hidden; }   /* фигуру рисует WebGL; картинка — только запасной вариант */
+  .hero.no-gl .shape { visibility: visible; }
+
+  /* Меню закреплено (position: fixed) и размывает всё, что под ним */
+  .nav { position: fixed; z-index: 10; top: 48px; left: 50%; margin-left: -236.5px; width: 473px; height: 70px; }
+  .nav-bg { position: absolute; inset: 0; background: var(--pill);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+            clip-path: path("M139 0C147.837 0 155 7.16344 155 16V21C155 23.7614 157.239 26 160 26C162.761 26 165 23.7614 165 21V16C165 7.16344 172.163 0 181 0H249C257.837 0 265 7.16344 265 16V21C265 23.7614 267.239 26 270 26C272.761 26 275 23.7614 275 21V16C275 7.16344 282.163 0 291 0H457C465.837 0 473 7.16344 473 16V54C473 62.8366 465.837 70 457 70H291C282.163 70 275 62.8366 275 54V50C275 47.2386 272.761 45 270 45C267.239 45 265 47.2386 265 50V54C265 62.8366 257.837 70 249 70H181C172.163 70 165 62.8366 165 54V50C165 47.2386 162.761 45 160 45C157.239 45 155 47.2386 155 50V54C155 62.8366 147.837 70 139 70H16C7.16345 70 0 62.8366 0 54V16C0 7.16344 7.16344 0 16 0H139Z"); }
+  .nav a { position: absolute; top: 24px; color: var(--ink); text-decoration: none;
+           font-size: {{N_SIZE}}px; letter-spacing: {{N_LS}}px; transform: translate(-50%, {{N_DY}}px); }
+  .nav .n1 { left: 77.5px; }   /* центр «О проекте» */
+  .nav .n2 { left: 215px; }    /* центр «FAQ» */
+  .nav .n3 { left: 374px; }    /* центр «Ранний доступ» */
+
+  /* ── Фрейм «2 - claude»: 1440×650, белый фон, медиа 1392×602, отступ 24, скругление 24 ── */
+  .media-section { position: relative; width: 1440px; height: 650px; background: #fff; }
+  .media { position: absolute; left: 24px; top: 24px; width: 1392px; height: 602px;
+           border-radius: 24px; overflow: hidden; background: #d9dde2; isolation: isolate; }
+  .media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── Фрейм «3 - claude»: 1440×428, «О проекте» ── */
+  .about { position: relative; width: 1440px; height: 428px; background: #fff; }
+  /* появление заголовков по строкам: слово — окно (clip-path не сдвигает базовую линию), строка выезжает снизу */
+  .rv-word { display: inline-block; clip-path: inset(-.15em -.1em -.28em -.1em); }
+  .rv-ch { display: inline-block; will-change: transform; }
+  .about-label { font-weight: 400; position: absolute; left: 41px; top: 68px; width: 1360px; text-align: center;
+                 font-size: 24px; letter-spacing: -0.77px; text-transform: uppercase; color: var(--ink);
+                 transform: translateY({{S_DY}}px); }
+  .about--adv { height: 370px; } /* текст в 2 строки вместо 3 — отступ снизу как у «О проекте» */
+  /* «Кому подойдёт Сплав?» — строки; при наведении на строку появляется изображение, заголовок темнеет */
+  .who { position: relative; width: 1440px; background: #fff; }
+  .who-head { position: relative; height: 190px; }
+  .who-list { margin: 0; padding: 0; list-style: none; }
+  .who-row { position: relative; height: 350px; border-bottom: 1px solid rgba(32, 32, 32, .2); box-sizing: border-box; }
+  .who-row:last-child { border-bottom: 0; }
+  .who-num { position: absolute; left: {{WN_L}}px; top: {{WN_TOP}}px; font-size: {{WN_SIZE}}px; font-weight: {{WN_W}}; color: #202020; }
+  .who-media { position: absolute; left: 327px; top: 40px; width: 450px; height: 270px; border-radius: 24px; overflow: hidden;
+               background: #d9dde2; clip-path: inset(100% 0 0 0 round 24px);
+               transition: clip-path var(--m3-short4) var(--m3-emph-out); }
+  .who-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .who-media .px-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; image-rendering: pixelated; }
+  .who-title { position: absolute; right: {{WT_R}}px; top: {{WT_TOP}}px; margin: 0; font-family: "ABC Social Extended", sans-serif;
+               font-weight: 400; font-size: {{WT_SIZE}}px; line-height: 1; letter-spacing: {{WT_LS}}px; white-space: nowrap;
+               color: rgba(32, 32, 32, .2); transition: color var(--m3-short4) var(--m3-std); }
+  .who-row:hover .who-media { clip-path: inset(0 0 0 0 round 24px); transition: clip-path var(--m3-long2) var(--m3-emph-in); }
+  .who-row:hover .who-title { color: #202020; }
+  @media (prefers-reduced-motion: reduce) { .who-media, .who-title { transition: none; } }
+  .about-rule { position: absolute; left: 41px; top: 141px; width: 1360px; height: 1px; background: rgba(17, 17, 17, .05); }
+  .about-text { position: absolute; left: 148px; top: 190px; width: 1146px; text-align: center;
+                font-family: "ABC Social Extended", sans-serif; font-weight: 400;
+                font-size: 48px; line-height: 57.6px; color: #111; transform: translateY({{A_DY}}px); }
+
+  /* ── Уведомление о cookies (по SVG «с - claude»): 627×249, #202020, скругление 16 ── */
+  .cookie .cond { font-weight: {{CK_W}}; }
+  .cookie .cookie-text { font-weight: {{CK_TW}}; }
+  .cookie { position: fixed; z-index: 20; left: 24px; bottom: 24px; width: 627px; height: 249px;
+            background: #202020; border-radius: 16px; color: #fff;
+            /* скрыт по умолчанию; закрытие — мгновенное, без анимации */
+            opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none;
+            transition: none; }
+  .cookie.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+                       transition: opacity var(--m3-medium2) var(--m3-emph-in), transform var(--m3-medium2) var(--m3-emph-in), visibility 0s; }
+  @media (prefers-reduced-motion: reduce) { .cookie, .cookie.is-visible { transition: none; transform: none; } }
+  .cookie-title { position: absolute; left: 24px; top: 24px; margin: 0; font-weight: 400;
+                  font-size: {{C_SIZE}}px; letter-spacing: {{CH_LS}}px; text-transform: uppercase;
+                  transform: translateY({{C_DY}}px); }
+  .cookie-rule { position: absolute; left: 24px; top: 62px; width: 579px; height: 1px; background: rgba(255, 255, 255, .05); }
+  .cookie-text { position: absolute; left: 24px; top: 79px; width: 579px; margin: 0;
+                 font-size: {{C_SIZE}}px; line-height: 28px; letter-spacing: {{CT_LS}}px;
+                 color: rgba(255, 255, 255, .5); white-space: nowrap; transform: translateY({{CT_DY}}px); }
+  .cookie-actions { position: absolute; right: 24px; top: 179px; display: flex; gap: 8px; }
+  .cookie-btn { height: 46px; padding: 0 16px; border-radius: 16px; border: 1px solid transparent; cursor: pointer;
+                display: flex; align-items: center; justify-content: center;
+                font-size: {{C_SIZE}}px; letter-spacing: {{C_LS}}px; text-transform: uppercase; }
+  .cookie-btn .label { transform: translateY({{CB_DY}}px); }
+  .cookie-btn--ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .1); width: 136px; }
+  .cookie-btn--solid { background: #fff; color: #202020; width: 109px; }
+  .cookie-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* ── Фрейм с карточками: 1440×596, 3 карточки 416×500, поля 64, промежуток 32 ── */
+  .features { position: relative; width: 1440px; height: 596px; background: #fff;
+              display: flex; gap: 32px; padding: 48px 64px; }
+  .flip { position: relative; width: 416px; height: 500px; flex: none; perspective: 1600px;
+          border-radius: 24px; outline: none; }
+  .flip-inner { position: absolute; inset: 0; transform-style: preserve-3d;
+                transition: transform var(--m3-long4) var(--m3-emph); will-change: transform; }
+  .flip:hover .flip-inner, .flip:focus-visible .flip-inner, .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+  .flip:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #202020; }
+  .flip-face { position: absolute; inset: 0; border-radius: 24px; overflow: hidden;
+               -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  /* лицевая сторона — пока серая заглушка под фото (заменить на <img> с object-fit: cover) */
+  .flip-front { background: #d9dde2; }
+  .flip-front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* оборот — по SVG: #FF3C00, иконка 64 в (40,40), номер справа, линия на y=321, текст 32/38 */
+  .flip-back { background: #ff3c00; color: #fff; transform: rotateY(180deg); }
+  .flip-icon { position: absolute; left: 40px; top: 40px; width: 64px; height: 64px; display: block; }
+  .flip-num { position: absolute; right: 42px; top: 40px; font-size: 32px; line-height: 1;
+              letter-spacing: {{F_LS}}px; font-weight: {{F_W}}; transform: translateY({{FN_DY}}px); }
+  .flip-rule { position: absolute; left: 40px; top: 321px; width: 336px; height: 1px; background: rgba(255, 255, 255, .5); }
+  .flip-text { position: absolute; left: 40px; top: 346px; width: 336px; margin: 0; white-space: nowrap;
+               font-size: 32px; line-height: 38px; letter-spacing: {{F_LS}}px; font-weight: {{F_W}};
+               text-transform: uppercase; transform: translateY({{FT_DY}}px); }
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner { transition: none; }
+  }
+
+  /* ── Фрейм FAQ (по SVG «5 - claude»): 1440 × 667 в макете, высота растёт при раскрытии ── */
+  .faq { overflow-x: clip; position: relative; width: 1440px; background: #fff; padding: 190px 0 64px; }
+  .faq-title { position: absolute; left: 41px; top: 68px; width: 1360px; margin: 0; text-align: center;
+               font-weight: {{Q_W}}; font-size: 24px; letter-spacing: -0.77px; text-transform: uppercase; color: var(--ink);
+               transform: translateY({{S_DY}}px); }
+  .faq-rule { position: absolute; left: 41px; top: 141px; width: 1360px; height: 1px; background: rgba(17, 17, 17, .05); }
+  /* металлический «атом» справа: DOM-картинка — запасной вариант, при WebGL рисует canvas */
+  .faq-atom-wrap { position: relative; width: 242px; height: 274px; margin: 64px auto 0; pointer-events: none; }   /* по центру, 64px под последним вопросом */
+  .faq-atom { display: block; width: 242px; height: 274px; }
+  .faq-canvas { position: absolute; left: -59px; top: -43px; width: 360px; height: 360px; pointer-events: none; opacity: 0; transition: opacity var(--m3-medium2) var(--m3-std-in); }
+  .faq.is-gl .faq-canvas { opacity: 1; }
+  .faq.is-gl .faq-atom { visibility: hidden; }
+  .faq-list { width: 725px; margin: 0 0 0 358.5px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .faq-item { background: #fafafa; border-radius: 16px; }
+  .faq-q { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 66px;
+           padding: 0 24px; border: 0; background: none; cursor: pointer; text-align: left; color: #111;
+           font-size: 24px; font-weight: {{Q_W}}; letter-spacing: {{Q_LS}}px; text-transform: uppercase; border-radius: 16px; }
+  .faq-q span { transform: translateY({{Q_DY}}px); }
+  .faq-q:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .faq-icon { position: relative; width: 24px; height: 24px; flex: none; }
+  .faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 5px; top: 11px; width: 14px; height: 2px; background: #000;
+                                        transition: transform var(--m3-short4) var(--m3-std); }
+  .faq-icon::after { transform: rotate(90deg); }
+  .faq-item.is-open .faq-icon::after { transform: rotate(90deg) scaleX(0); }
+  /* плавное раскрытие ответа: grid 0fr → 1fr */
+  .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--m3-medium4) var(--m3-emph); }
+  .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+  .faq-a > div { overflow: hidden; }
+  .faq-a hr { margin: 0 24px; border: 0; height: 1px; background: rgba(17, 17, 17, .1); }
+  .faq-a p { margin: 0; padding: {{A_PT}}px 24px {{A_PB}}px; white-space: normal; overflow-wrap: break-word;
+             font-size: 24px; line-height: 33.6px; font-weight: {{A_W}}; letter-spacing: {{A_LS}}px; color: rgba(51, 51, 51, .4); }
+  @media (prefers-reduced-motion: reduce) { .faq-a, .faq-icon::before, .faq-icon::after { transition: none; } }
+
+  /* ── Фрейм с формой (по SVG «6 - claude (2)»): лист состояний; полей два, поэтому всё ниже них
+        поднято на 82 px → высота 654 (в макете 736) ── */
+  .signup { position: relative; width: 1440px; height: 654px; background: #fff; }
+  .signup-title { position: absolute; left: 0; top: 68px; width: 1440px; margin: 0; text-align: center;
+                  font-weight: {{Q_W}}; font-size: 24px; letter-spacing: -0.77px; text-transform: uppercase; color: var(--ink);
+                  transform: translateY({{S_DY}}px); }
+  .signup-rule { position: absolute; left: 39px; top: 141px; width: 1362px; height: 1px; background: rgba(17, 17, 17, .05); }
+  .signup-form { position: absolute; left: 470px; top: 190px; width: 500px; display: flex; flex-direction: column; gap: 16px; }
+  .signup-field { display: block; height: 66px; width: 100%; padding: 0 24px; border: 0; border-radius: 16px;
+                  background: #fafafa; color: var(--ink); outline: none;
+                  font-family: "Splav Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+                  font-size: 24px; font-weight: {{I_W}}; letter-spacing: {{I_LS}}px; line-height: 66px;
+                  box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--m3-short3) var(--m3-std), box-shadow var(--m3-short3) var(--m3-std); }
+  .signup-field::placeholder { color: rgba(32, 32, 32, .4); opacity: 1; transition: color var(--m3-short3) var(--m3-std); }
+  .signup-field:hover, .signup-field:focus { background: #f6f6f6; }          /* состояние 1 в макете */
+  .signup-field.is-error { box-shadow: inset 0 0 0 1px var(--invalid); } /* ошибка — обводка, текст не перекрашивается */
+  /* Автозаполнение браузера (Chrome/Safari красят поле в голубой) — перекрываем фоном поля */
+  .signup-field:-webkit-autofill, .signup-field:autofill {
+    -webkit-text-fill-color: var(--ink); caret-color: var(--ink);
+    box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 100px #fafafa;
+    transition: background-color 99999s ease 0s, box-shadow var(--m3-short3) var(--m3-std); }
+  .signup-field:-webkit-autofill:hover, .signup-field:-webkit-autofill:focus,
+  .signup-field:autofill:hover, .signup-field:autofill:focus {
+    box-shadow: inset 0 0 0 1px transparent, inset 0 0 0 100px #f6f6f6; }
+  .signup-field.is-error:-webkit-autofill, .signup-field.is-error:autofill {
+    box-shadow: inset 0 0 0 1px var(--invalid), inset 0 0 0 100px #fafafa; }
+
+  /* согласие: чекбокс 18×18 (обводка 2) в поле 24×24 + текст 24/34 */
+  .signup-consent { position: absolute; left: 470px; top: {{CK_TOP}}px; width: 500px; display: flex; gap: 16px; cursor: pointer;
+                    font-size: 24px; line-height: 34px; font-weight: {{A_W}}; letter-spacing: {{CS_LS}}px;
+                    color: rgba(32, 32, 32, .4); white-space: normal; }
+  .signup-consent input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; cursor: pointer; }
+  .signup-check { position: relative; flex: none; width: 24px; height: 24px; margin-top: 0; }
+  .signup-check::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px;
+                          box-shadow: inset 0 0 0 2px rgba(32, 32, 32, .4); transition: box-shadow var(--m3-short3) var(--m3-std), background-color var(--m3-short3) var(--m3-std); }
+  .signup-check::after { content: ""; position: absolute; left: 9.5px; top: 6.5px; width: 5px; height: 9px;
+                         border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform var(--m3-short4) var(--m3-emph-in); }
+  .signup-consent input:checked + .signup-check::before { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .signup-consent input:checked + .signup-check::after { transform: rotate(45deg) scale(1); }
+  .signup-consent input:focus-visible + .signup-check { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .signup-consent.is-error .signup-check::before { box-shadow: inset 0 0 0 2px var(--invalid); }   /* ошибка — обводка */
+  .signup-consent-text { width: 420px; transform: translateY({{CT2_DY}}px); }
+  .signup-consent a { color: inherit; text-decoration: underline; text-decoration-thickness: .77px; text-underline-offset: 2.4px; }
+  .signup-consent a:hover { color: rgba(32, 32, 32, .7); }
+
+  .signup-submit { position: absolute; left: 630px; top: 520px; width: 180px; height: 70px;
+                   display: flex; align-items: center; justify-content: center; border: 0; border-radius: 16px;
+                   background: var(--accent); color: #fff; cursor: pointer;
+                   font-size: {{B_SIZE}}px; letter-spacing: {{B_LS}}px; text-transform: uppercase; }
+  .signup-submit .label { transform: translateY({{SB_DY}}px); }
+  .signup-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* всплывающее сообщение: закреплено у низа экрана (64 px) и не уезжает при прокрутке; поверх баннера cookies */
+  .signup-toast { position: fixed; z-index: 25; left: calc(50% + .5px); bottom: 64px; /* закреплена у низа экрана, отступ 64 */ height: 70px; min-width: 375px; padding: 0 32px;
+                  display: flex; align-items: center; justify-content: center; border-radius: 999px; white-space: nowrap;
+                  /* как меню: тот же фон, размытие и шрифт */
+                  background: var(--pill); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+                  color: var(--ink); font-size: {{N_SIZE}}px; font-weight: 400; letter-spacing: {{N_LS}}px;
+                  opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+                  transition: opacity var(--m3-short4) var(--m3-emph-out), transform var(--m3-short4) var(--m3-emph-out); }
+  .signup-toast span { transform: translateY({{TS_DY}}px); }
+  .signup-toast.is-visible { opacity: 1; transform: translate(-50%, 0);
+                             transition: opacity var(--m3-medium4) var(--m3-emph-in), transform var(--m3-medium4) var(--m3-emph-in); }
+  @media (prefers-reduced-motion: reduce) { .signup-toast { transition: none; } }
+
+  /* ── Футер (по SVG «7 - claude»): 1440×626, #202020 ── */
+  .footer { position: relative; width: 1440px; height: 626px; background: #202020; color: #fff; }
+  .footer-title { position: absolute; left: 64px; top: {{FT_TOP}}px; margin: 0; font-family: "ABC Social Extended", sans-serif;
+                  font-weight: 400; font-size: 48px; line-height: 48px; letter-spacing: 0; white-space: nowrap; }
+  .footer-rule { position: absolute; left: 64px; top: 149px; width: 1312px; height: 1px; background: rgba(255, 255, 255, .2); }
+  .footer-col { position: absolute; top: {{FC_TOP}}px; margin: 0; }
+  .footer-col--social { left: 863px; }
+  .footer-col--contact { left: 1120px; }
+  .footer-col h3 { margin: 0; font-size: 24px; font-weight: {{FW}}; letter-spacing: {{FLS}}px; color: rgba(255, 255, 255, .5); }
+  .footer-col ul { margin: {{FUL_MT}}px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: {{FGAP}}px; }
+  .footer-col a, .footer-copy { font-size: 24px; font-weight: {{FW}}; letter-spacing: {{FLS}}px; color: #fff; text-decoration: none; }
+  .footer-col a { display: inline-block; }
+  .footer-col a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .footer-copy { position: absolute; left: 64px; top: {{FCP_TOP}}px; margin: 0; }
+
+  /* ── Фрейм «8 - claude»: витрина приложения, 1440×794, сетка как на первом экране ── */
+  .app-preview { position: relative; width: 1440px; height: 794px; background: var(--bg); overflow: hidden; color: var(--ink); }
+  .app-preview .grid { z-index: 0; }
+  .ap-phone { z-index: 2; position: absolute; left: 519px; top: 140px; width: 402px; height: 874px; border-radius: 44px; background: #fff; }
+  .ap-search { position: absolute; left: 535px; top: 218px; width: 367px; height: 70px; display: block; }
+  .ap-search-text { position: absolute; left: 559px; top: {{AP_ST}}px; font-size: 24px; font-weight: {{AP_GW}}; letter-spacing: {{N_LS}}px;
+                    color: rgba(32, 32, 32, .5); }
+  .ap-filter { position: absolute; left: 800px; top: 247px; width: 18px; height: 12px; display: block; }
+  .ap-avatar { position: absolute; left: 645px; top: 336px; width: 150px; height: 150px; border-radius: 50%; background: #d9dde2; overflow: hidden; }
+  .ap-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* hover: фото рассыпается на пиксели */
+  .ap-avatar { pointer-events: auto; }
+  .ap-avatar-px { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; image-rendering: pixelated; }
+  .ap-name { position: absolute; left: 0; width: 1440px; top: {{AP_NT}}px; margin: 0; text-align: center; white-space: nowrap;
+             font-family: "ABC Social Extended", sans-serif; font-weight: 400; font-size: {{AP_NS}}px; line-height: 1; color: #111;
+             -webkit-text-stroke: .45px currentColor; paint-order: stroke fill; }   /* Medium: файла начертания нет — утолщаем обводкой */
+  .ap-badge { position: absolute; left: 634px; top: 563px; width: 172px; height: 37px; border-radius: 999px;
+              box-shadow: inset 0 0 0 1px rgba(32, 32, 32, .2); display: flex; align-items: center; justify-content: center;
+              font-size: {{AP_BS}}px; font-weight: {{AP_GW}}; letter-spacing: {{AP_BLS}}px; color: rgba(32, 32, 32, .5); }
+  .ap-badge span { transform: translateY({{AP_BDY}}px); }
+  .ap-rule { position: absolute; left: 570px; top: 632px; width: 300px; /* по ширине описания */ height: 1px; background: rgba(32, 32, 32, .1); }
+  .ap-bio { position: absolute; left: 519px; width: 402px; top: {{AP_DT}}px; margin: 0; text-align: center; white-space: nowrap;
+            font-size: {{AP_DS}}px; line-height: {{AP_DLH}}px; font-weight: {{AP_GW}}; letter-spacing: {{AP_DLS}}px; color: rgba(32, 32, 32, .5); }
+  .ap-btn span { transform: translateY({{AP_BTDY}}px); }
+  .ap-btn { position: absolute; left: 636px; top: 708px; width: 168px; height: 70px; border-radius: 16px; background: var(--accent);
+            display: flex; align-items: center; justify-content: center; color: #fff;
+            font-size: {{B_SIZE}}px; letter-spacing: {{B_LS}}px; text-transform: uppercase; }
+  .ap-globe { position: absolute; left: 357.767px; top: 263.551px; width: 260px; height: 262px; display: block;
+              transform: rotate(30deg); transform-origin: 0 0; z-index: 3; }
+  .ap-screen { position: absolute; left: 0; top: 0; width: 1440px; height: 794px; z-index: 2; pointer-events: none; }
+  .ap-status { position: absolute; left: 519px; top: 140px; display: block; }
+  .ap-canvas { position: absolute; left: 0; top: 0; width: 1440px; height: 794px; pointer-events: none; opacity: 0; transition: opacity var(--m3-medium2) var(--m3-std-in); }
+  .ap-canvas--bg { z-index: 1; }
+  .ap-canvas--fx { z-index: 3; }
+  .app-preview.is-gl .ap-canvas { opacity: 1; }
+  .app-preview.is-gl .ap-globe { visibility: hidden; }
+  .ap-bubble { z-index: 4; position: absolute; left: 852px; height: 70px; padding: 0 {{AP_BP}}px; border-radius: 35px; display: flex; align-items: center;
+               background: rgba(232, 232, 232, .9); white-space: nowrap;
+               font-size: 24px; font-weight: {{AP_TW}}; letter-spacing: {{N_LS}}px; color: var(--ink); }
+  .ap-bubble span { transform: translateY({{AP_TDY}}px); }
+  .ap-bubble--1 { top: 363px; width: 310px; }
+  .ap-bubble--2 { top: 441px; width: auto; background: var(--accent); color: #fff; }
+
+  /* Lenis — плавная прокрутка (lenis.css {{LENIS_VER}}) */
+{{LENIS_CSS}}
+</style>
+</head>
+<body>
+<main class="hero" data-name="1 - claude">
+  <div class="grid" aria-hidden="true">
+    <i class="v edge" style="left:0"></i>
+    <i class="v" style="left:159.889px"></i>
+    <i class="v" style="left:319.778px"></i>
+    <i class="v" style="left:479.667px"></i>
+    <i class="v" style="left:639.556px"></i>
+    <i class="v" style="left:799.444px"></i>
+    <i class="v" style="left:959.333px"></i>
+    <i class="v" style="left:1119.222px"></i>
+    <i class="v" style="left:1279.111px"></i>
+    <i class="v edge" style="left:1439px"></i>
+    <i class="h" style="top:158px"></i>
+    <i class="h" style="top:317px"></i>
+    <i class="h" style="top:476px"></i>
+    <i class="h" style="top:635px"></i>
+  </div>
+
+  <h1 class="title">«Сплав» —<br>вместе прочнее</h1>
+  <p class="subtitle cond">Приложение для совместного занятия спортом</p>
+  <button class="cta cond roll" type="button" aria-label="Узнать о запуске первым">{{ROLL:Узнать о запуске первым}}</button>
+
+  <!-- shape 8: 250×260 (картинка 2×), зерно «запечено» в PNG -->
+  <img class="shape" src="data:image/png;base64,{{SHAPE}}" width="275" height="286" alt="">
+
+  <canvas class="trail" aria-hidden="true"></canvas>
+
+  <nav class="nav">
+    <div class="nav-bg" aria-hidden="true"></div>
+    <a class="cond roll n1" href="#about" aria-label="О проекте">{{ROLL:О проекте}}</a>
+    <a class="cond roll n2" href="#faq" aria-label="FAQ">{{ROLL:FAQ}}</a>
+    <a class="cond roll n3" href="#early" aria-label="Ранний доступ">{{ROLL:Ранний доступ}}</a>
+  </nav>
+</main>
+
+<section class="media-section" aria-label="Совместные тренировки">
+  <div class="media">
+    <!-- Заглушка под видео: заменить на <video autoplay muted loop playsinline> с object-fit: cover -->
+  </div>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <h2 class="about-label cond" id="about-title">О проекте</h2>
+  <div class="about-rule" aria-hidden="true"></div>
+  <p class="about-text">Сплав — приложение для совместных тренировок. Вместе прочнее, как металлы в&nbsp;сплаве.</p>
+</section>
+
+<section class="app-preview" aria-label="Как выглядит приложение">
+  <div class="grid" aria-hidden="true">
+    <i class="v edge" style="left:0"></i>
+    <i class="v" style="left:159.889px"></i>
+    <i class="v" style="left:319.778px"></i>
+    <i class="v" style="left:479.667px"></i>
+    <i class="v" style="left:639.556px"></i>
+    <i class="v" style="left:799.444px"></i>
+    <i class="v" style="left:959.333px"></i>
+    <i class="v" style="left:1119.222px"></i>
+    <i class="v" style="left:1279.111px"></i>
+    <i class="v edge" style="left:1439px"></i>
+    <i class="h" style="top:158px"></i>
+    <i class="h" style="top:317px"></i>
+    <i class="h" style="top:476px"></i>
+    <i class="h" style="top:635px"></i>
+  </div>
+  <canvas class="ap-canvas ap-canvas--bg" aria-hidden="true"></canvas>
+  <img class="ap-globe" src="data:image/png;base64,{{GLOBE}}" width="260" height="262" alt="" aria-hidden="true">
+  <div class="ap-phone" aria-hidden="true"></div>
+  <div class="ap-screen" role="img" aria-label="Экран профиля в приложении Сплав: Андрей Иванов, профиль подтверждён, готовится к первому полумарафону">
+    <svg class="ap-status" width="402" height="62" aria-hidden="true" focusable="false" viewBox="0 0 402 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M67.5579 25.7393C68.2251 25.7393 68.8578 25.863 69.456 26.1103C70.0542 26.3519 70.5834 26.7315 71.0436 27.2492C71.5037 27.7611 71.8661 28.4197 72.1307 29.225C72.401 30.0302 72.5362 30.9937 72.5362 32.1153V32.1326C72.5362 33.5303 72.332 34.7267 71.9236 35.7218C71.521 36.7169 70.9458 37.479 70.198 38.0082C69.4503 38.5374 68.553 38.802 67.5061 38.802C66.7469 38.802 66.0595 38.6639 65.4441 38.3878C64.8343 38.106 64.3282 37.7206 63.9255 37.2317C63.5229 36.7428 63.2526 36.182 63.1145 35.5492L63.0973 35.4543H65.2888L65.3146 35.5406C65.4239 35.8282 65.5792 36.0813 65.7805 36.2999C65.9876 36.5127 66.2349 36.6795 66.5225 36.8003C66.8159 36.9211 67.1466 36.9815 67.5148 36.9815C68.1705 36.9815 68.7054 36.7888 69.1196 36.4034C69.5394 36.0123 69.8529 35.4917 70.06 34.8418C70.2671 34.186 70.385 33.4613 70.4137 32.6675C70.4195 32.5812 70.4224 32.4978 70.4224 32.4173C70.4224 32.331 70.4224 32.2476 70.4224 32.1671L70.0427 30.0964C70.0427 29.619 69.9306 29.1876 69.7063 28.8022C69.4877 28.4168 69.1915 28.112 68.8176 27.8876C68.4494 27.6633 68.0353 27.5512 67.5752 27.5512C67.1207 27.5512 66.7066 27.6633 66.3327 27.8876C65.9589 28.1062 65.6598 28.4024 65.4354 28.7763C65.2169 29.1502 65.1076 29.573 65.1076 30.0446V30.0619C65.1076 30.5393 65.214 30.9649 65.4268 31.3388C65.6396 31.7069 65.9301 31.9974 66.2982 32.2102C66.6663 32.4231 67.0834 32.5295 67.5493 32.5295C68.0209 32.5295 68.4437 32.4259 68.8176 32.2189C69.1915 32.006 69.4877 31.7184 69.7063 31.3561C69.9306 30.9879 70.0427 30.5709 70.0427 30.105V30.0964H70.5518V32.3742H70.2584C70.1089 32.702 69.8874 33.0098 69.5941 33.2974C69.3007 33.5792 68.9384 33.8064 68.507 33.979C68.0756 34.1515 67.5752 34.2378 67.0057 34.2378C66.2119 34.2378 65.5073 34.0595 64.8919 33.7029C64.2822 33.3462 63.8019 32.8573 63.451 32.2361C63.1059 31.6149 62.9333 30.9132 62.9333 30.1309V30.1137C62.9333 29.2739 63.1318 28.5232 63.5287 27.8618C63.9255 27.2003 64.472 26.6826 65.168 26.3087C65.8639 25.9291 66.6606 25.7393 67.5579 25.7393ZM76.4102 36.8262C76.019 36.8262 75.6912 36.6968 75.4266 36.4379C75.1677 36.1733 75.0383 35.8512 75.0383 35.4716C75.0383 35.0862 75.1677 34.7641 75.4266 34.5053C75.6912 34.2464 76.019 34.117 76.4102 34.117C76.807 34.117 77.1349 34.2464 77.3937 34.5053C77.6526 34.7641 77.782 35.0862 77.782 35.4716C77.782 35.8512 77.6526 36.1733 77.3937 36.4379C77.1349 36.6968 76.807 36.8262 76.4102 36.8262ZM76.4102 30.4243C76.019 30.4243 75.6912 30.2948 75.4266 30.036C75.1677 29.7714 75.0383 29.4493 75.0383 29.0697C75.0383 28.6843 75.1677 28.3622 75.4266 28.1033C75.6912 27.8445 76.019 27.7151 76.4102 27.7151C76.807 27.7151 77.1349 27.8445 77.3937 28.1033C77.6526 28.3622 77.782 28.6843 77.782 29.0697C77.782 29.4493 77.6526 29.7714 77.3937 30.036C77.1349 30.2948 76.807 30.4243 76.4102 30.4243ZM86.3323 38.5V36.1101H80.241V34.2896C80.5688 33.7259 80.8996 33.1651 81.2332 32.6071C81.5668 32.0434 81.9033 31.4826 82.2426 30.9247C82.582 30.361 82.9214 29.8059 83.2607 29.2595C83.6058 28.7073 83.951 28.1637 84.2961 27.6288C84.6412 27.0939 84.9834 26.5676 85.3228 26.0499H88.4634V34.2723H90.1372V36.1101H88.4634V38.5H86.3323ZM82.303 34.3241H86.3668V27.8273H86.246C85.9872 28.2184 85.7254 28.621 85.4608 29.0352C85.1963 29.4493 84.9288 29.8721 84.6585 30.3035C84.3881 30.7349 84.1178 31.1691 83.8474 31.6063C83.5828 32.0434 83.3182 32.4806 83.0537 32.9177C82.7948 33.3491 82.5446 33.7776 82.303 34.2033V34.3241ZM95.2794 38.5V28.2414H95.1414L92.0353 30.4243V28.3363L95.2881 26.0499H97.5054V38.5H95.2794Z" fill="black"/>
+    <path d="M153.5 32.3333C153.5 22.2081 161.708 14 171.833 14H230.167C240.292 14 248.5 22.2081 248.5 32.3333V32.3333C248.5 42.4585 240.292 50.6666 230.167 50.6666H171.833C161.708 50.6666 153.5 42.4585 153.5 32.3333V32.3333Z" fill="white"/>
+    <path d="M278.75 35.3332C278.75 34.4127 279.496 33.6665 280.417 33.6665V33.6665C281.337 33.6665 282.083 34.4127 282.083 35.3332V38.3332C282.083 39.2536 281.337 39.9998 280.417 39.9998V39.9998C279.496 39.9998 278.75 39.2536 278.75 38.3332V35.3332Z" fill="black"/>
+    <path d="M284.417 32.9967C284.417 32.0763 285.163 31.3301 286.084 31.3301V31.3301C287.004 31.3301 287.75 32.0763 287.75 32.9967V38.3334C287.75 39.2539 287.004 40.0001 286.084 40.0001V40.0001C285.163 40.0001 284.417 39.2539 284.417 38.3334V32.9967Z" fill="black"/>
+    <path d="M290.083 30.6667C290.083 29.7462 290.829 29 291.75 29V29C292.67 29 293.416 29.7462 293.416 30.6666V38.3334C293.416 39.2538 292.67 40 291.75 40V40C290.829 40 290.083 39.2538 290.083 38.3334V30.6667Z" fill="black"/>
+    <path d="M295.75 28.0001C295.75 27.0797 296.496 26.3335 297.417 26.3335V26.3335C298.337 26.3335 299.083 27.0797 299.083 28.0001V38.3335C299.083 39.254 298.337 40.0002 297.417 40.0002V40.0002C296.496 40.0002 295.75 39.254 295.75 38.3335V28.0001Z" fill="black"/>
+    <path d="M307.5 30.8763C307.986 31.3776 308.744 31.2917 309.359 30.7474C311.39 28.9141 313.921 27.9688 316.753 27.9688C319.585 27.9688 322.13 28.9428 324.147 30.7474C324.748 31.306 325.506 31.3633 326.006 30.8763C326.507 30.3607 326.578 29.5873 326.063 29.043C323.918 26.8517 320.414 25.3335 316.753 25.3335C313.092 25.3335 309.574 26.866 307.443 29.0574C306.928 29.5873 306.985 30.3607 307.5 30.8906V30.8763ZM311.032 34.4713C311.59 35.0155 312.305 34.9583 312.934 34.4426C313.964 33.6263 315.337 33.0677 316.753 33.082C318.155 33.082 319.527 33.6263 320.572 34.457C321.201 34.9726 321.944 35.0012 322.488 34.457C323.017 33.9127 323.103 33.082 322.545 32.5664C321.158 31.3203 319.07 30.4466 316.767 30.4466C314.465 30.4466 312.362 31.3203 310.989 32.5664C310.503 33.0247 310.403 33.8125 311.047 34.4713H311.032ZM315.809 39.2264C316.424 39.8136 317.068 39.8136 317.683 39.2264L318.841 38.1092C319.456 37.5077 319.585 36.7486 318.884 36.233C318.298 35.8176 317.554 35.5455 316.753 35.5455C315.952 35.5455 315.194 35.8176 314.622 36.2473C313.921 36.7486 314.064 37.522 314.679 38.1092L315.823 39.2264H315.809Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+    <path d="M334.417 32.0665C334.417 29.8263 334.417 28.7062 334.853 27.8505C335.236 27.0979 335.848 26.486 336.601 26.1025C337.457 25.6665 338.577 25.6665 340.817 25.6665H354.35C356.59 25.6665 357.71 25.6665 358.566 26.1025C359.319 26.486 359.931 27.0979 360.314 27.8505C360.75 28.7062 360.75 29.8263 360.75 32.0665V32.9332C360.75 35.1734 360.75 36.2935 360.314 37.1491C359.931 37.9018 359.319 38.5137 358.566 38.8972C357.71 39.3332 356.59 39.3332 354.35 39.3332H340.817C338.577 39.3332 337.457 39.3332 336.601 38.8972C335.848 38.5137 335.236 37.9018 334.853 37.1491C334.417 36.2935 334.417 35.1734 334.417 32.9332V32.0665Z" fill="black"/>
+    <path d="M361.75 30V35C362.352 34.8625 363.75 33.75 363.75 32.5C363.75 31.25 362.352 30.1375 361.75 30Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+    </svg>
+    <svg class="ap-search" viewBox="535 173 367 70" aria-hidden="true"><path d="M691 173C699.837 173 707 180.163 707 189V194C707 196.761 709.239 199 712 199C714.761 199 717 196.761 717 194V189C717 180.163 724.163 173 733 173H886C894.837 173 902 180.163 902 189V227C902 235.837 894.837 243 886 243H733C724.163 243 717 235.837 717 227V223C717 220.239 714.761 218 712 218C709.239 218 707 220.239 707 223V227C707 235.837 699.837 243 691 243H551C542.163 243 535 235.837 535 227V189C535 180.163 542.163 173 551 173H691Z" fill="#FAFAFA"/></svg>
+    <span class="ap-search-text cond" aria-hidden="true">Найти друзей</span>
+    <svg class="ap-filter" viewBox="800 202 18 12" aria-hidden="true"><path d="M807 214V212H811V214H807ZM803 209V207H815V209H803ZM800 204V202H818V204H800Z" fill="#202020" fill-opacity=".5"/></svg>
+    <div class="ap-avatar" aria-hidden="true"><img src="data:image/jpeg;base64,{{AVATAR}}" alt="" width="150" height="150"><canvas class="ap-avatar-px px-canvas" width="300" height="300"></canvas></div>
+    <p class="ap-name" aria-hidden="true">Андрей Иванов</p>
+    <div class="ap-badge cond" aria-hidden="true"><span>Профиль подтверждён</span></div>
+    <div class="ap-rule" aria-hidden="true"></div>
+    <p class="ap-bio cond" aria-hidden="true">Готовлюсь к&nbsp;первому полумарафону.<br>Буду рад напарнику с&nbsp;темпом 5:00–5:30</p>
+  </div>
+  <canvas class="ap-canvas ap-canvas--fx" aria-hidden="true"></canvas>
+  <div class="ap-bubble ap-bubble--1 cond"><span>Находите компанию рядом</span></div>
+  <div class="ap-bubble ap-bubble--2 cond"><span>+4 заявки</span></div>
+</section>
+
+<section class="who" id="who" aria-labelledby="who-title">
+  <div class="who-head">
+    <h2 class="about-label cond" id="who-title">Кому подойдёт Сплав?</h2>
+    <div class="about-rule" aria-hidden="true"></div>
+  </div>
+  <ul class="who-list">
+    <li class="who-row">
+      <span class="who-num cond" aria-hidden="true">1</span>
+      <div class="who-media"><img src="data:image/jpeg;base64,{{WHO1}}" alt="" width="450" height="270"><canvas class="px-canvas" width="900" height="540"></canvas></div>
+      <h3 class="who-title">Спортсменам</h3>
+    </li>
+    <li class="who-row">
+      <span class="who-num cond" aria-hidden="true">2</span>
+      <div class="who-media who-media--empty" aria-hidden="true"></div>
+      <h3 class="who-title">Тренерам</h3>
+    </li>
+    <li class="who-row">
+      <span class="who-num cond" aria-hidden="true">3</span>
+      <div class="who-media who-media--empty" aria-hidden="true"></div>
+      <h3 class="who-title">Любителям</h3>
+    </li>
+  </ul>
+</section>
+
+<section class="about about--adv" id="advantages" aria-labelledby="adv-title">
+  <h2 class="about-label cond" id="adv-title">Преимущества</h2>
+  <div class="about-rule" aria-hidden="true"></div>
+  <p class="about-text">Бесплатно, без рекламы и&nbsp;случайных людей. Только проверенные профили и&nbsp;твой спорт.</p>
+</section>
+
+<section class="features" aria-label="Возможности приложения">
+  <div class="flip" tabindex="0" aria-label="1. Время и место за пару касаний. Сплав напомнит.">
+    <div class="flip-inner">
+      <div class="flip-face flip-front" aria-hidden="true"></div>
+      <div class="flip-face flip-back">
+        <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M54.9335 84.8C56.9335 83.2445 58.5006 81.3556 59.6348 79.1334C60.7691 76.9112 61.3353 74.5334 61.3335 72C61.3317 69.4667 60.7646 67.0889 59.6322 64.8667C58.4997 62.6445 56.9335 60.7556 54.9335 59.2C53.5557 61.0667 52.5006 63.0889 51.7682 65.2667C51.0357 67.4445 50.6686 69.6889 50.6668 72C50.6651 74.3112 51.0322 76.5556 51.7682 78.7334C52.5042 80.9112 53.5593 82.9334 54.9335 84.8ZM79.1015 92.168C81.3895 91.3894 83.4668 90.2223 85.3335 88.6667C82.8002 86.6223 80.8339 84.1449 79.4348 81.2347C78.0357 78.3245 77.3353 75.2463 77.3335 72C77.3317 68.7538 78.0322 65.6756 79.4348 62.7654C80.8375 59.8552 82.8037 57.3778 85.3335 55.3334C83.4668 53.7778 81.3895 52.6116 79.1015 51.8347C76.8135 51.0578 74.4464 50.6685 72.0002 50.6667C69.5539 50.6649 67.1877 51.0543 64.9015 51.8347C62.6153 52.6152 60.5371 53.7814 58.6668 55.3334C61.2002 57.3778 63.1673 59.856 64.5682 62.768C65.9691 65.68 66.6686 68.7574 66.6668 72C66.6651 75.2427 65.9646 78.3209 64.5655 81.2347C63.1664 84.1485 61.2002 86.6258 58.6668 88.6667C60.5335 90.2223 62.6117 91.3894 64.9015 92.168C67.1913 92.9467 69.5575 93.3352 72.0002 93.3334C74.4428 93.3316 76.8099 92.9432 79.1015 92.168ZM89.0668 84.8C90.4446 82.9334 91.5006 80.9112 92.2348 78.7334C92.9691 76.5556 93.3353 74.3112 93.3335 72C93.3317 69.6889 92.9646 67.4445 92.2322 65.2667C91.4997 63.0889 90.4446 61.0667 89.0668 59.2C87.0668 60.7556 85.4997 62.6445 84.3655 64.8667C83.2313 67.0889 82.6651 69.4667 82.6668 72C82.6686 74.5334 83.2357 76.9112 84.3682 79.1334C85.5006 81.3556 87.0668 83.2445 89.0668 84.8ZM61.6002 96.568C58.3557 95.1672 55.5335 93.2667 53.1335 90.8667C50.7335 88.4667 48.8339 85.6445 47.4348 82.4C46.0357 79.1556 45.3353 75.6889 45.3335 72C45.3317 68.3112 46.0322 64.8445 47.4348 61.6C48.8375 58.3556 50.7371 55.5334 53.1335 53.1334C55.5299 50.7334 58.3522 48.8338 61.6002 47.4347C64.8482 46.0356 68.3148 45.3352 72.0002 45.3334C75.6855 45.3316 79.1522 46.032 82.4002 47.4347C85.6482 48.8374 88.4704 50.7369 90.8668 53.1334C93.2633 55.5298 95.1637 58.352 96.5682 61.6C97.9726 64.848 98.6722 68.3147 98.6668 72C98.6615 75.6854 97.9611 79.152 96.5655 82.4C95.1699 85.648 93.2704 88.4703 90.8668 90.8667C88.4633 93.2632 85.6411 95.1636 82.4002 96.568C79.1593 97.9725 75.6926 98.672 72.0002 98.6667C68.3077 98.6614 64.8411 97.9636 61.6002 96.568Z" fill="#fff" fill-opacity=".8"/></svg>
+        <span class="flip-num cond">1</span>
+        <div class="flip-rule" aria-hidden="true"></div>
+        <p class="flip-text cond">Время и место за пару<br>касаний. Сплав<br>напомнит.</p>
+      </div>
+    </div>
+  </div>
+  <div class="flip" tabindex="0" aria-label="2. Люди рядом, с твоим спортом, уровнем и графиком.">
+    <div class="flip-inner">
+      <div class="flip-face flip-front" aria-hidden="true"></div>
+      <div class="flip-face flip-back">
+        <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M77.3335 88C81.7779 88 85.5557 86.4444 88.6668 83.3333C91.7779 80.2222 93.3335 76.4444 93.3335 72C93.3335 67.5111 91.6997 63.7226 88.4322 60.6346C85.1646 57.5466 81.2428 56.0017 76.6668 56C74.5335 56 72.4668 56.2444 70.4668 56.7333C68.4668 57.2222 66.5335 57.9555 64.6668 58.9333L71.3335 61.6C73.1557 62.3555 74.6117 63.5226 75.7015 65.1013C76.7913 66.68 77.3353 68.4462 77.3335 70.4C77.3335 73.0666 76.4117 75.3333 74.5682 77.2C72.7246 79.0666 70.4908 80 67.8668 80H50.8002C50.7113 81.0666 50.6668 82.2782 50.6668 83.6346V88H77.3335ZM51.7335 74.6666H67.7335C68.9335 74.6666 69.9451 74.256 70.7682 73.4346C71.5913 72.6133 72.0019 71.6017 72.0002 70.4C72.0002 69.5555 71.7673 68.7893 71.3015 68.1013C70.8357 67.4133 70.1797 66.8906 69.3335 66.5333L59.4668 62.5333C57.6002 64.1777 56.0117 66.0444 54.7015 68.1333C53.3913 70.2222 52.4019 72.4 51.7335 74.6666ZM77.3335 93.3333H45.3335V82C45.3335 77.6444 46.1557 73.5671 47.8002 69.768C49.4446 65.9688 51.6784 62.6568 54.5015 59.832C57.3246 57.0071 60.6464 54.7742 64.4668 53.1333C68.2873 51.4924 72.3539 50.6702 76.6668 50.6666C79.689 50.6666 82.5335 51.2222 85.2002 52.3333C87.8668 53.4444 90.2002 54.9671 92.2002 56.9013C94.2002 58.8355 95.7779 61.0906 96.9335 63.6666C98.0891 66.2426 98.6668 69.0204 98.6668 72C98.6668 74.9333 98.1113 77.7004 97.0002 80.3013C95.889 82.9022 94.3664 85.1688 92.4322 87.1013C90.4979 89.0337 88.2313 90.5555 85.6322 91.6666C83.033 92.7777 80.2668 93.3333 77.3335 93.3333Z" fill="#fff" fill-opacity=".8"/></svg>
+        <span class="flip-num cond">2</span>
+        <div class="flip-rule" aria-hidden="true"></div>
+        <p class="flip-text cond">Люди рядом, с&nbsp;твоим<br>спортом, уровнем<br>и&nbsp;графиком.</p>
+      </div>
+    </div>
+  </div>
+  <div class="flip" tabindex="0" aria-label="3. Общий прогресс и цели. Вместе сдаться труднее.">
+    <div class="flip-inner">
+      <div class="flip-face flip-front" aria-hidden="true"></div>
+      <div class="flip-face flip-back">
+        <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M72.0002 98.6667C68.3113 98.6667 64.8446 97.9663 61.6002 96.5654C58.3557 95.1645 55.5335 93.2649 53.1335 90.8667C50.7335 88.4685 48.8339 85.6463 47.4348 82.4C46.0357 79.1538 45.3353 75.6872 45.3335 72C45.3317 68.3129 46.0322 64.8463 47.4348 61.6C48.8375 58.3538 50.7371 55.5316 53.1335 53.1334C55.5299 50.7352 58.3522 48.8356 61.6002 47.4347C64.8482 46.0338 68.3148 45.3334 72.0002 45.3334C75.6855 45.3334 79.1522 46.0338 82.4002 47.4347C85.6482 48.8356 88.4704 50.7352 90.8668 53.1334C93.2633 55.5316 95.1637 58.3538 96.5682 61.6C97.9726 64.8463 98.6722 68.3129 98.6668 72C98.6615 75.6872 97.9611 79.1538 96.5655 82.4C95.1699 85.6463 93.2704 88.4685 90.8668 90.8667C88.4633 93.2649 85.6411 95.1654 82.4002 96.568C79.1593 97.9707 75.6926 98.6703 72.0002 98.6667ZM85.3335 65.3334L88.9335 64.1334L90.0002 60.5334C88.5779 58.4 86.8668 56.5672 84.8668 55.0347C82.8668 53.5023 80.6668 52.3574 78.2668 51.6L74.6668 54.1334V57.8667L85.3335 65.3334ZM58.6668 65.3334L69.3335 57.8667V54.1334L65.7335 51.6C63.3335 52.3556 61.1335 53.4996 59.1335 55.032C57.1335 56.5645 55.4224 58.3983 54.0002 60.5334L55.0668 64.1334L58.6668 65.3334ZM55.8668 85.8667L58.9335 85.6L60.9335 82L57.0668 70.4L53.3335 69.0667L50.6668 71.0667C50.6668 73.9556 51.0668 76.5885 51.8668 78.9654C52.6668 81.3423 54.0002 83.6427 55.8668 85.8667ZM75.4002 93.0667C76.5113 92.8889 77.6002 92.6223 78.6668 92.2667L80.5335 88.2667L78.8002 85.3334H65.2002L63.4668 88.2667L65.3335 92.2667C66.4002 92.6223 67.4891 92.8889 68.6002 93.0667C69.7113 93.2445 70.8446 93.3334 72.0002 93.3334C73.1557 93.3334 74.2891 93.2445 75.4002 93.0667ZM66.0002 80H78.0002L81.7335 69.3334L72.0002 62.5334L62.4002 69.3334L66.0002 80ZM88.1335 85.8667C90.0002 83.6445 91.3335 81.344 92.1335 78.9654C92.9335 76.5867 93.3335 73.9538 93.3335 71.0667L90.6668 69.2L86.9335 70.4L83.0668 82L85.0668 85.6L88.1335 85.8667Z" fill="#fff" fill-opacity=".8"/></svg>
+        <span class="flip-num cond">3</span>
+        <div class="flip-rule" aria-hidden="true"></div>
+        <p class="flip-text cond">Общий прогресс<br>и&nbsp;цели. Вместе<br>сдаться труднее.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <h2 class="faq-title cond" id="faq-title">FAQ</h2>
+  <div class="faq-rule" aria-hidden="true"></div>
+  <ul class="faq-list">
+    <li class="faq-item">
+      <button class="faq-q cond" type="button" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">
+        <span>Что такое Сплав?</span><i class="faq-icon" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+        <div><hr><p class="cond">Сплав — приложение для совместных тренировок. Оно помогает найти людей рядом с&nbsp;тем же спортом, уровнем и&nbsp;графиком.</p></div>
+      </div>
+    </li>
+    <li class="faq-item">
+      <button class="faq-q cond" type="button" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">
+        <span>Сколько это стоит?</span><i class="faq-icon" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+        <div><hr><p class="cond">Условия расскажем ближе к&nbsp;запуску. Оставьте заявку на&nbsp;ранний доступ&nbsp;— сообщим первыми.</p></div>
+      </div>
+    </li>
+    <li class="faq-item">
+      <button class="faq-q cond" type="button" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">
+        <span>Я новичок. Мне подойдёт?</span><i class="faq-icon" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+        <div><hr><p class="cond">Да. Сплав подбирает партнёров по&nbsp;уровню, так что начать можно с&nbsp;нуля.</p></div>
+      </div>
+    </li>
+    <li class="faq-item">
+      <button class="faq-q cond" type="button" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">
+        <span>Когда выйдет приложение?</span><i class="faq-icon" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">
+        <div><hr><p class="cond">Мы запускаемся весной 2027 года. Получите ранний доступ, чтобы<br>попробовать Сплав одним из&nbsp;первых.</p></div>
+      </div>
+    </li>
+  </ul>
+  <div class="faq-atom-wrap" aria-hidden="true">
+    <img class="faq-atom" src="data:image/png;base64,{{ATOM}}" alt="" width="242" height="274">
+    <canvas class="faq-canvas"></canvas>
+  </div>
+</section>
+
+<section class="signup" id="early" aria-labelledby="signup-title">
+  <h2 class="signup-title cond" id="signup-title">Не пропустите запуск</h2>
+  <div class="signup-rule" aria-hidden="true"></div>
+  <form class="signup-form" id="signup-form-id" novalidate>
+    <input class="signup-field" type="text" name="name" placeholder="Имя" autocomplete="given-name" required aria-label="Имя">
+    <input class="signup-field" type="email" name="email" placeholder="E-mail" autocomplete="email" inputmode="email" required aria-label="E-mail">
+  </form>
+  <label class="signup-consent cond">
+    <input type="checkbox" name="consent" form="signup-form-id" required>
+    <span class="signup-check" aria-hidden="true"></span>
+    <span class="signup-consent-text">Я&nbsp;даю согласие на&nbsp;обработку персональных данных в&nbsp;соответствии с&nbsp;<a href="#privacy">Политикой обработки персональных данных.</a></span>
+  </label>
+  <button class="signup-submit cond roll" type="submit" form="signup-form-id" aria-label="Отправить">{{ROLL:Отправить}}</button>
+</section>
+
+<footer class="footer" aria-labelledby="footer-title">
+  <h2 class="footer-title" id="footer-title">Оставайтесь на&nbsp;связи</h2>
+  <div class="footer-rule" aria-hidden="true"></div>
+  <nav class="footer-col footer-col--social cond" aria-labelledby="footer-social">
+    <h3 id="footer-social">Социальные сети</h3>
+    <ul>
+      <li><a class="roll" href="#dzen" aria-label="Дзен">{{ROLL:Дзен}}</a></li>
+      <li><a class="roll" href="#vk" aria-label="Вконтакте">{{ROLL:Вконтакте}}</a></li>
+      <li><a class="roll" href="#telegram" aria-label="Телеграм">{{ROLL:Телеграм}}</a></li>
+    </ul>
+  </nav>
+  <nav class="footer-col footer-col--contact cond" aria-labelledby="footer-contact">
+    <h3 id="footer-contact">Связь</h3>
+    <ul>
+      <li><a class="roll" href="#early" aria-label="Подписаться на обновления">{{ROLL:Подписаться на обновления}}</a></li>
+      <li><a class="roll" href="#faq" aria-label="Частые вопросы">{{ROLL:Частые вопросы}}</a></li>
+    </ul>
+  </nav>
+  <p class="footer-copy cond">© 2026 Сплав</p>
+</footer>
+
+<div class="signup-toast cond" role="status" aria-live="polite"><span></span></div>
+
+<!-- Уведомление о cookies: показывается при первом визите, выбор запоминается -->
+<div class="cookie" role="dialog" aria-live="polite" aria-labelledby="cookie-title" aria-describedby="cookie-text">
+  <h2 class="cookie-title cond" id="cookie-title">На сайте собираются файлы cookies</h2>
+  <div class="cookie-rule" aria-hidden="true"></div>
+  <p class="cookie-text cond" id="cookie-text">Сайт использует cookies и&nbsp;Яндекс Метрику, чтобы понимать, как посетители<br>пользуются страницей. Продолжая пользоваться сайтом, вы&nbsp;соглашаетесь<br>на&nbsp;обработку этих данных.</p>
+  <div class="cookie-actions">
+    <button class="cookie-btn cookie-btn--ghost cond roll" type="button" data-consent="declined" aria-label="Отказаться">{{ROLL:Отказаться}}</button>
+    <button class="cookie-btn cookie-btn--solid cond roll" type="button" data-consent="accepted" aria-label="Принять">{{ROLL:Принять}}</button>
+  </div>
+</div>
+<script>
+  /* Lenis {{LENIS_VER}} (MIT, darkroom.engineering) — встроен, работает без сети */
+{{LENIS_JS}}
+</script>
+<script>
+  /* Плавная прокрутка всей страницы; ссылки-якоря тоже едут плавно */
+  const lenis = new Lenis({ autoRaf: true, lerp: 0.2, anchors: { offset: -130 } });
+</script>
+<script>
+  /* GSAP {{GSAP_VER}} + ScrollTrigger (стандартная лицензия GreenSock, бесплатно) — встроены */
+{{GSAP_JS}}
+{{ST_JS}}
+</script>
+<script>
+  /* Появление крупных заголовков (h1 и h2-уровень) по строкам: строки по очереди выезжают снизу.
+     Слова не разрываются, переносы строк — как в обычном тексте. */
+  (() => {
+    gsap.registerPlugin(ScrollTrigger);
+    // кривые Material 3 для GSAP (cubic-bezier → функция)
+    const bez = (x1, y1, x2, y2) => (t) => {
+      let u = t;
+      for (let i = 0; i < 8; i++) {
+        const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3 - t;
+        const dx = 3 * (1 - u) ** 2 * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2);
+        if (Math.abs(x) < 1e-5 || !dx) break; u -= x / dx;
+      }
+      return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3;
+    };
+    window.M3 = { emph: bez(.2, 0, 0, 1), emphIn: bez(.05, .7, .1, 1), emphOut: bez(.3, 0, .8, .15) };
+    lenis.on('scroll', ScrollTrigger.update);           // ScrollTrigger видит плавную прокрутку Lenis
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const split = (el) => {
+      const chars = [];
+      el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+      [...el.childNodes].forEach((node) => {
+        if (node.nodeType !== 3) return;                 // <br> и прочее оставляем как есть
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/( +)/).forEach((part) => {
+          if (!part) return;
+          if (/^ +$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'rv-word'; w.setAttribute('aria-hidden', 'true');
+          const s = document.createElement('span'); s.className = 'rv-ch'; s.textContent = part;   // слово целиком
+          w.appendChild(s); chars.push(s);
+          frag.appendChild(w);
+        });
+        node.replaceWith(frag);
+      });
+      return chars;
+    };
+    document.querySelectorAll('.hero .title, .about-text, .footer-title').forEach((el) => {
+      const chars = split(el);
+      if (still) return;
+      gsap.set(chars, { yPercent: 120 });
+      // строки определяем по факту вёрстки (после загрузки шрифтов) и поднимаем их по очереди
+      const run = () => {
+        const lines = [];
+        chars.forEach((w) => {
+          const top = Math.round(w.parentNode.getBoundingClientRect().top);
+          let line = lines.find((l) => Math.abs(l.top - top) < 4);
+          if (!line) lines.push(line = { top, words: [] });
+          line.words.push(w);
+        });
+        // первый экран — сразу, остальные — когда доскроллили
+        const tl = gsap.timeline(el.closest('.hero') ? {} : { scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        lines.forEach((l, i) => tl.to(l.words, { yPercent: 0, duration: .7, ease: M3.emphIn }, i * 0.08));
+      };
+      // заголовок первого экрана стартует, когда готов WebGL-слой (иначе анимация «перескакивает» при его появлении)
+      const heroReady = () => new Promise((res) => {
+        const hero = el.closest('.hero');
+        if (!hero) return res();
+        const cv = hero.querySelector('.trail');
+        const ok = () => cv.classList.contains('ready') || hero.classList.contains('no-gl');
+        if (ok()) return res();
+        const mo = new MutationObserver(() => { if (ok()) { mo.disconnect(); res(); } });
+        mo.observe(cv, { attributes: true }); mo.observe(hero, { attributes: true });
+        setTimeout(() => { mo.disconnect(); res(); }, 2500);   // страховка
+      });
+      document.fonts.ready.then(heroReady).then(run);   // после шрифтов — без скачков
+    });
+  })();
+</script>
+<script>
+  /* ───────────────── Light Trail ─────────────────
+     Повтор слоя «Light Trail» (mouseDraw_v2) из Unicorn Studio «Scene 16 (Remix)».
+     Настройки слоя: Radius 0.23 · Strength 0.6 · Turbulence 0.45 · Bloom 0.35 ·
+     Tail 0.5 · Distortion 0.3 · Blend: Add.
+     Как устроено: фон+сетка, текст и фигура рисуются в три текстуры (по координатам DOM).
+     Жидкостная симуляция следа (ping-pong) искажает фон, сетку и фигуру с лёгкой
+     хроматической аберрацией; текст остаётся неподвижным и чётким.
+     Фигура: из силуэта PNG строится поле расстояний → рельеф (ободок + середина) →
+     освещение от неподвижной «студии». Фигура вращается, а блики остаются на месте. Кнопка и меню остаются над эффектом.
+     Если WebGL2 недоступен или включено «уменьшение движения» — показывается обычная вёрстка. */
+  (() => {
+    const SETTINGS = {
+      radius: 0.23, strength: 0.6, turbulence: 0.45,
+      bloom: 0.35, tail: 0.5, distortion: 0.3,
+      chroma: 0.004,   // сила хроматической аберрации (доля ширины, ~6px)
+      spin: 24,        // секунд на один оборот фигуры (0 — не вращать)
+      grain: 0.07,     // зерно на фигуре
+    };
+    const hero = document.querySelector('.hero');
+    const canvas = hero.querySelector('.trail');
+    // запасная картинка фигуры показывается, только если WebGL недоступен
+    const fallback = () => hero.classList.add('no-gl');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fallback();
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, antialias: false });
+    if (!gl || !gl.getExtension('EXT_color_buffer_float')) return fallback();
+
+    const W = 1440, H = 794, ASPECT = W / H;
+    const SIM_SCALE = 0.25;
+
+    /* ---------- шейдеры ---------- */
+    const VS = `#version 300 es
+      in vec2 p; out vec2 uv;
+      void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+
+    const NOISE = `
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+                   mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }`;
+
+    // r — плотность следа, gb — скорость (сдвиг), a — «свежесть» (1 у головы, к хвосту → 0)
+    const SIM = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uPrev;
+      uniform vec2 uA, uB, uVel;
+      uniform float uAspect, uDt, uTime, uRadius, uStrength, uTail, uTurb, uActive;
+      ${NOISE}
+      void main() {
+        vec4 c = texture(uPrev, uv);
+        vec2 n = vec2(noise(uv * 7. + uTime * .5), noise(uv * 7. + 31.7 - uTime * .5)) - .5;
+        vec2 back = uv - c.gb * uDt * .35 - n * uTurb * .012 * c.r;
+        vec4 s = texture(uPrev, back);
+
+        float keep = pow(mix(.965, .997, uTail), uDt * 60.);
+        float d = s.r * keep;
+        vec2  v = s.gb * keep;
+        float fresh = s.a * pow(.93, uDt * 60.);
+
+        vec2 asp = vec2(uAspect, 1.);
+        vec2 p = (uv - uA) * asp, ab = (uB - uA) * asp;
+        float h = clamp(dot(p, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
+        float dist = length(p - ab * h);
+        float f = exp(-dist * dist / (uRadius * uRadius)) * uActive;
+
+        d = mix(d, 1., clamp(f * uStrength * 1.4, 0., 1.));
+        v = mix(v, uVel, clamp(f * .6, 0., 1.));
+        fresh = max(fresh, f);
+        o = vec4(d, v, fresh);
+      }`;
+
+    const RENDER = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uBg, uText, uDist, uSim;
+      uniform vec2 uTexel;
+      uniform float uTime, uDistort, uBloom, uTurb, uChroma, uAngle, uGrain;
+      uniform vec2 uShapeC, uShapeS;   // центр и размер фигуры, CSS px (ось Y вниз)
+      // появление заголовка по строкам — сдвигом прямо в шейдере, без перерисовки текстуры
+      uniform vec4 uLine[2];           // окно строки: y верх, y низ (CSS px, ось Y вниз), сдвиг текста вниз, 0
+      vec4 textAt(vec2 p) {
+        float py = (1. - p.y) * 794.;
+        for (int i = 0; i < 2; i++) {
+          vec4 L = uLine[i];
+          if (L.y > L.x && py >= L.x && py <= L.y) {
+            float sy = py - L.z;                                  // откуда брать текст
+            if (sy < L.x || sy > L.y) return vec4(0.);            // за окном строки — пусто
+            return texture(uText, vec2(p.x, 1. - sy / 794.));
+          }
+        }
+        return texture(uText, p);
+      }
+      ${NOISE}
+
+      /* ---- Хромовая фигура: рельеф из силуэта + неподвижная «студия» ---- */
+      const vec2 RES = vec2(1440., 794.);
+
+      // только контур без заливки, как у сферы и атома: круглая трубка вдоль края силуэта
+      const float RIM = 4.6;                             // радиус трубки, px (толщина ≈ 9 px, как у сферы)
+      float hRim(float d) {
+        return sqrt(max(RIM * RIM - (d - RIM) * (d - RIM), 0.));
+      }
+
+      // окружение: светлый «потолок», тонкая тёмная линия горизонта, серый «пол», софтбоксы
+      vec3 env(vec3 R) {
+        float y = R.y;
+        vec3 c = mix(vec3(.34, .35, .38), vec3(.66, .68, .71), smoothstep(-1., -.2, y));
+        c = mix(c, vec3(.12, .12, .13), smoothstep(-.2, -.07, y) * (1. - smoothstep(-.07, .03, y)));
+        c = mix(c, vec3(.93, .95, .98), smoothstep(.0, .45, y));
+        c += vec3(1.) * .8 * smoothstep(.90, .985, dot(R, normalize(vec3(-.45, .65, .6))));
+        c += vec3(.88, .94, 1.) * .55 * smoothstep(.88, .98, dot(R, normalize(vec3(.7, .25, .65))));
+        c += vec3(1., .8, .68) * .18 * smoothstep(.86, .97, dot(R, normalize(vec3(.1, -.7, .7))));
+        return c;
+      }
+
+      vec2 sdAt(vec2 tc) { return texture(uDist, tc).rg; }
+
+      vec4 shadeShape(vec2 p) {
+        vec2 q = vec2(p.x, 1. - p.y) * RES - uShapeC;
+        float lim = length(uShapeS) * .5 + 2.;
+        if (dot(q, q) > lim * lim) return vec4(0.);
+        float c = cos(uAngle), s = sin(uAngle);
+        vec2 ql = mat2(c, -s, s, c) * q;                 // в систему координат фигуры
+        vec2 tc = ql / uShapeS + .5;
+        if (any(lessThan(tc, vec2(0.))) || any(greaterThan(tc, vec2(1.)))) return vec4(0.);
+        vec2 sd = sdAt(tc);
+        float cov = clamp(sd.g + .5, 0., 1.) * (1. - clamp(sd.g - 2. * RIM + .5, 0., 1.));   // внутренность пустая, контур сглажен
+        if (cov <= 0.) return vec4(0.);
+
+        vec2 tx = 1.5 / uShapeS;
+        vec2 dX = sdAt(tc + vec2(tx.x, 0.)) - sdAt(tc - vec2(tx.x, 0.));
+        vec2 dY = sdAt(tc + vec2(0., tx.y)) - sdAt(tc - vec2(0., tx.y));
+        vec2 gF = vec2(dX.g, dY.g); gF /= max(length(gF), 1e-4);   // направление внутрь
+        vec2 gS = vec2(dX.g, dY.g) / (2. * tx * uShapeS);           // градиент мягкого поля
+
+        float d = max(sd.g, 0.), e = .4;
+        float dh = (hRim(d + e) - hRim(max(d - e, 0.))) / (2. * e);
+        vec3 n = normalize(vec3(-dh * gF, 1.));
+
+        vec2 nxy = mat2(c, s, -s, c) * n.xy;            // нормаль обратно в экран — свет не вращается
+        vec3 N = normalize(vec3(nxy.x, -nxy.y, n.z));
+        vec3 R = reflect(vec3(0., 0., -1.), N);
+
+        vec3 col = env(R);
+        col += (hash(floor((ql + 500.) * 2.)) - .5) * uGrain;  // зерно крутится вместе с фигурой
+        return vec4(clamp(col, 0., 1.) * cov, cov);
+      }
+
+      void main() {
+        vec4 s = texture(uSim, uv);
+        float d = s.r;
+        float dx = texture(uSim, uv + vec2(uTexel.x, 0)).r - texture(uSim, uv - vec2(uTexel.x, 0)).r;
+        float dy = texture(uSim, uv + vec2(0, uTexel.y)).r - texture(uSim, uv - vec2(0, uTexel.y)).r;
+        vec2 wob = (vec2(noise(uv * 4. + uTime * .6), noise(uv * 4. - uTime * .6 + 5.)) - .5) * uTurb;
+
+        // Distortion: содержимое утягивается по ходу курсора + преломление на краях следа
+        vec2 off = -s.gb * uDistort * .35 * d
+                   - vec2(dx, dy) * uDistort * .25
+                   + wob * .06 * d;
+        // Лёгкая хроматическая аберрация: каналы R и B расходятся вдоль сдвига
+        vec2 dir = -s.gb * .6 - vec2(dx, dy) * 1.5;
+        float dl = length(dir);
+        vec2 ca = (dl > 1e-4 ? dir / dl : vec2(0.)) * uChroma * smoothstep(.0, .6, d);
+        vec2 p0 = uv + off;
+        // фон + сетка (искажены, с аберрацией)
+        vec3 col = vec3(texture(uBg, p0 + ca).r, texture(uBg, p0).g, texture(uBg, p0 - ca).b);
+        // текст — без искажений (премультиплицированная альфа)
+        vec4 tx = textAt(uv);
+        col = tx.rgb + (1. - tx.a) * col;
+        // фигура — искажена, с аберрацией, поверх текста
+        vec4 sg = shadeShape(p0);
+        vec4 sr = dot(ca, ca) > 0. ? shadeShape(p0 + ca) : sg;
+        vec4 sb = dot(ca, ca) > 0. ? shadeShape(p0 - ca) : sg;
+        col = vec3(sr.r + (1. - sr.a) * col.r, sg.g + (1. - sg.a) * col.g, sb.b + (1. - sb.a) * col.b);
+
+        // Свечение (Add) — едва заметное, нейтральное, без пересвета
+        vec3 glow = vec3(smoothstep(0., 1., d) * uBloom * .18);
+        o = vec4(min(col + glow, 1.), 1.);
+      }`;
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    };
+    const program = (fs) => {
+      const pr = gl.createProgram();
+      gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS));
+      gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
+      gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      const u = {};
+      for (let i = 0; i < gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i++) {
+        const name = gl.getActiveUniform(pr, i).name;
+        u[name] = gl.getUniformLocation(pr, name);
+      }
+      return { pr, u };
+    };
+
+    let simProg, renderProg;
+    try { simProg = program(SIM); renderProg = program(RENDER); } catch (e) { console.warn(e); return fallback(); }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const texture = (w, h, internal, format, type) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (w) gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, null);
+      return t;
+    };
+
+    let dpr, simW, simH, sim, layers, shapeBox = { cx: 1106, cy: 234, w: 275, h: 286 };
+
+    // Точное евклидово преобразование расстояний (Felzenszwalb & Huttenlocher)
+    const edt = (mask, w, h, target) => {
+      const INF = 1e20, n = Math.max(w, h);
+      const f = new Float64Array(n), dd = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+      const out = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) out[i] = mask[i] === target ? INF : 0;
+      const pass = (len, get, set) => {
+        for (let q = 0; q < len; q++) f[q] = get(q);
+        let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+        for (let q = 1; q < len; q++) {
+          let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+          while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+          k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+        }
+        k = 0;
+        for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; dd[q] = (q - v[k]) ** 2 + f[v[k]]; }
+        for (let q = 0; q < len; q++) set(q, dd[q]);
+      };
+      for (let x = 0; x < w; x++) pass(h, (y) => out[y * w + x], (y, val) => { out[y * w + x] = val; });
+      for (let y = 0; y < h; y++) pass(w, (x) => out[y * w + x], (x, val) => { out[y * w + x] = val; });
+      return out;
+    };
+    const setupBuffers = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      simW = Math.round(W * SIM_SCALE); simH = Math.round(H * SIM_SCALE);
+      sim = [0, 1].map(() => {
+        const tex = texture(simW, simH, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT);
+        const fb = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        return { tex, fb };
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      layers = layers || { bg: texture(), text: texture(), dist: texture() };
+    };
+
+    /* ---------- снимок вёрстки в текстуру (по координатам DOM) ---------- */
+    let titleLines = [];
+    const drawScene = async () => {
+      const shapeImg = hero.querySelector('.shape');
+      await Promise.all([
+        document.fonts.ready,
+        shapeImg.decode ? shapeImg.decode().catch(() => {}) : null,
+      ]);
+      const hr = hero.getBoundingClientRect();
+      const rel = (r) => ({ x: r.left - hr.left, y: r.top - hr.top, w: r.width, h: r.height });
+      const layer = (paint) => {
+        const c = document.createElement('canvas');
+        c.width = canvas.width; c.height = canvas.height;
+        const ctx = c.getContext('2d');
+        ctx.scale(dpr, dpr);
+        paint(ctx);
+        return c;
+      };
+      const upload = (tex, c) => {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      };
+
+      // 1. Фон + сетка — искажаются
+      upload(layers.bg, layer((ctx) => {
+        ctx.fillStyle = getComputedStyle(hero).backgroundColor;
+        ctx.fillRect(0, 0, W, H);
+        hero.querySelectorAll('.grid i').forEach((el) => {
+          const r = rel(el.getBoundingClientRect());
+          ctx.fillStyle = getComputedStyle(el).backgroundColor;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+        });
+      }));
+
+      // 2. Текст — НЕ искажается (рисуется поверх фона как есть).
+      //    Заголовок разбит на буквы («змейка» GSAP): пока буквы едут, слой текста
+      //    перерисовывается каждый кадр — каждая буква в своей позиции и в окне своего слова.
+      const paintText = () => upload(layers.text, layer((ctx) => {
+        const hr2 = hero.getBoundingClientRect();
+        const rel2 = (r) => ({ x: r.left - hr2.left, y: r.top - hr2.top, w: r.width, h: r.height });
+        const setFont = (el) => {
+          const cs = getComputedStyle(el);
+          ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          ctx.textBaseline = 'alphabetic';
+          if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+          return { m: ctx.measureText('Hg'), fs: parseFloat(cs.fontSize) };
+        };
+        const base = (r, m) => r.y + (r.h - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+        const drawText = (el, upper) => {
+          const { m, fs } = setFont(el);
+          el.childNodes.forEach((node) => {
+            if (node.nodeType === 1 && node.classList.contains('rv-word')) {
+              const r = rel2(node.getBoundingClientRect());           // итоговая позиция слова (окно не двигается)
+              ctx.fillText(node.textContent, r.x, base(r, m));
+              return;
+            }
+            if (node.nodeType !== 3 || !node.textContent.trim()) return;
+            const range = document.createRange(); range.selectNodeContents(node);
+            const r = rel2(range.getBoundingClientRect());
+            ctx.fillText(upper ? node.textContent.toUpperCase() : node.textContent, r.x, base(r, m));
+          });
+        };
+        drawText(hero.querySelector('.title'));
+        drawText(hero.querySelector('.subtitle'), true);
+      }));
+      paintText();
+      // строки заголовка: окна и слова — для сдвига в шейдере
+      const fsT = parseFloat(getComputedStyle(hero.querySelector('.title')).fontSize);
+      const lineMap = new Map();
+      hero.querySelectorAll('.title .rv-word').forEach((w) => {
+        const r = rel(w.getBoundingClientRect());
+        const key = Math.round(r.y);
+        if (!lineMap.has(key)) lineMap.set(key, { y: r.y, top: r.y - .15 * fsT, bot: r.y + r.h + .28 * fsT, h: r.h, ch: w.firstElementChild });
+      });
+      titleLines = [...lineMap.values()].sort((a, b) => a.y - b.y).slice(0, 2);
+      // окна соседних строк не перекрываются: граница — по краю строки (иначе в окно попадают буквы соседней)
+      for (let i = 0; i + 1 < titleLines.length; i++) {
+        const edge = titleLines[i].y + titleLines[i].h;
+        titleLines[i].bot = Math.min(titleLines[i].bot, edge); titleLines[i + 1].top = Math.max(titleLines[i + 1].top, edge);
+      }
+
+      // 3. Хромовая фигура — из силуэта PNG строится поле расстояний до края;
+      //    по нему шейдер восстанавливает рельеф и освещает фигуру
+      // поле с прозрачным запасом по краям: размытие не упирается в границу и не даёт бугров на кончиках
+      // поле считаем в половинном разрешении PNG — в 4 раза быстрее, на экране разницы нет
+      const iw0 = Math.round(shapeImg.naturalWidth / 2), ih0 = Math.round(shapeImg.naturalHeight / 2), PAD = 24;
+      const iw = iw0 + PAD * 2, ih = ih0 + PAD * 2;
+      const sc = document.createElement('canvas'); sc.width = iw; sc.height = ih;
+      const sctx = sc.getContext('2d'); sctx.drawImage(shapeImg, PAD, PAD, iw0, ih0);
+      const px = sctx.getImageData(0, 0, iw, ih).data;
+      const inside = new Uint8Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) inside[i] = px[i * 4 + 3] > 128 ? 1 : 0;   // без полупрозрачного ореола
+      // Силуэт зеркально-симметричен: точка — внутри, если она внутри минимум в 3 из 4
+      // отражений. Так убираются бугры ореола и выемки по краю исходного PNG.
+      {
+        let x0 = iw, x1 = 0, y0 = ih, y1 = 0;
+        for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) if (inside[y * iw + x]) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+        const at = (x, y) => (x >= 0 && x < iw && y >= 0 && y < ih) ? inside[y * iw + x] : 0;
+        const sym = new Uint8Array(iw * ih);
+        for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+          const mx = x0 + x1 - x, my = y0 + y1 - y;
+          sym[y * iw + x] = (at(x, y) + at(mx, y) + at(x, my) + at(mx, my)) >= 3 ? 1 : 0;
+        }
+        inside.set(sym);
+      }
+      const din = edt(inside, iw, ih, 1), dout = edt(inside, iw, ih, 0);
+      const pxPerCss = iw0 / shapeImg.getBoundingClientRect().width;
+      const sdf = new Float32Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) {
+        sdf[i] = (inside[i] ? Math.sqrt(din[i]) - .5 : -(Math.sqrt(dout[i]) - .5)) / pxPerCss;
+      }
+      const blur = (src, r, passes) => {          // сепарабельный box-blur (≈ гаусс)
+        let a = Float32Array.from(src), b = new Float32Array(src.length);
+        for (let p = 0; p < passes; p++) {
+          for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+            let s = 0, n = 0;
+            for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < iw) { s += a[y * iw + xx]; n++; } }
+            b[y * iw + x] = s / n;
+          }
+          for (let y = 0; y < ih; y++) for (let x = 0; x < iw; x++) {
+            let s = 0, n = 0;
+            for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < ih) { s += b[yy * iw + x]; n++; } }
+            a[y * iw + x] = s / n;
+          }
+        }
+        return a;
+      };
+      const fine = blur(sdf, 2, 2), soft = blur(sdf, 5, 3);   // soft — сглаженный контур для трубки
+      const rg = new Float32Array(iw * ih * 2);
+      for (let i = 0; i < iw * ih; i++) { rg[i * 2] = fine[i]; rg[i * 2 + 1] = soft[i]; }
+      gl.bindTexture(gl.TEXTURE_2D, layers.dist);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, iw, ih, 0, gl.RG, gl.FLOAT, rg);
+      const sr = rel(shapeImg.getBoundingClientRect());
+      shapeBox = { cx: sr.x + sr.w / 2, cy: sr.y + sr.h / 2, w: sr.w * iw / iw0, h: sr.h * ih / ih0 };
+    };
+
+    /* ---------- мышь ---------- */
+    const mouse = { x: .5, y: .5, px: .5, py: .5, inside: false, moved: 0 };
+    window.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
+      if (!mouse.inside) { mouse.px = x; mouse.py = y; }
+      mouse.x = x; mouse.y = y; mouse.inside = true;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { mouse.inside = false; });
+
+    /* ---------- цикл ---------- */
+    let cur = 0, last = performance.now(), started = false;
+    const frame = (now) => {
+      const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+      const dxPx = (mouse.x - mouse.px) * W, dyPx = (mouse.y - mouse.py) * H;
+      const speed = Math.hypot(dxPx, dyPx);
+      const active = mouse.inside ? Math.min(speed / 6, 1) : 0;
+      // направление движения × сила: даже медленный жест заметно тянет содержимое
+      const ddx = (mouse.x - mouse.px) * ASPECT, ddy = mouse.y - mouse.py;
+      const len = Math.hypot(ddx, ddy) || 1;
+      const mag = .6 + Math.min(Math.hypot(ddx, ddy) / Math.max(dt, 1e-3), 2) * .45;
+      const vx = ddx / len * mag / ASPECT, vy = ddy / len * mag;
+
+      // симуляция
+      const src = sim[cur], dst = sim[1 - cur];
+      gl.useProgram(simProg.pr);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+      gl.viewport(0, 0, simW, simH);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex);
+      const su = simProg.u;
+      gl.uniform1i(su.uPrev, 0);
+      gl.uniform2f(su.uA, mouse.px, mouse.py);
+      gl.uniform2f(su.uB, mouse.x, mouse.y);
+      gl.uniform2f(su.uVel, vx, vy);
+      gl.uniform1f(su.uAspect, ASPECT);
+      gl.uniform1f(su.uDt, dt);
+      gl.uniform1f(su.uTime, now / 1000);
+      gl.uniform1f(su.uRadius, SETTINGS.radius * .22);
+      gl.uniform1f(su.uStrength, SETTINGS.strength);
+      gl.uniform1f(su.uTail, SETTINGS.tail);
+      gl.uniform1f(su.uTurb, SETTINGS.turbulence);
+      gl.uniform1f(su.uActive, active);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      cur = 1 - cur;
+      mouse.px = mouse.x; mouse.py = mouse.y;
+
+      // вывод
+      gl.useProgram(renderProg.pr);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, layers.bg);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, layers.text);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, layers.dist);
+      const ru = renderProg.u;
+      gl.uniform1i(ru.uBg, 0);
+      gl.uniform1i(ru.uSim, 1);
+      gl.uniform1i(ru.uText, 2);
+      const lv = new Float32Array(8);
+      titleLines.forEach((l, i) => {
+        const yp = window.gsap ? gsap.getProperty(l.ch, 'yPercent') : 0;
+        lv.set([l.top, l.bot, (yp / 100) * l.h, 0], i * 4);
+      });
+      gl.uniform4fv(ru['uLine[0]'] || ru.uLine, lv);
+      gl.uniform1i(ru.uDist, 3);
+      gl.uniform1f(ru.uAngle, SETTINGS.spin ? (now / 1000) * Math.PI * 2 / SETTINGS.spin : 0);
+      gl.uniform1f(ru.uGrain, SETTINGS.grain);
+      gl.uniform2f(ru.uShapeC, shapeBox.cx, shapeBox.cy);
+      gl.uniform2f(ru.uShapeS, shapeBox.w, shapeBox.h);
+      gl.uniform2f(ru.uTexel, 1 / simW, 1 / simH);
+      gl.uniform1f(ru.uTime, now / 1000);
+      gl.uniform1f(ru.uDistort, SETTINGS.distortion);
+      gl.uniform1f(ru.uBloom, SETTINGS.bloom);
+      gl.uniform1f(ru.uTurb, SETTINGS.turbulence);
+      gl.uniform1f(ru.uChroma, SETTINGS.chroma);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      if (!started) { started = true; canvas.classList.add('ready'); }
+      requestAnimationFrame(frame);
+    };
+
+    const init = async () => {
+      setupBuffers();
+      await drawScene();
+      requestAnimationFrame((t) => { last = t; frame(t); });
+    };
+    init();
+    window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+      .addEventListener('change', () => { setupBuffers(); drawScene(); });
+  })();
+</script>
+<script>
+  /* Видео (когда появится): при «уменьшении движения» не проигрываем автоматически */
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.media video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  }
+</script>
+<script>
+  /* Cookies: баннер при первом визите; выбор хранится в localStorage.
+     Яндекс Метрику подключайте внутри onConsent('accepted') — до согласия она не грузится. */
+  (() => {
+    const KEY = 'splav-cookie-consent';
+    // ВРЕМЕННО: режим просмотра — баннер показывается при каждой загрузке,
+    // сохранённый выбор игнорируется. Перед запуском сайта поставить false.
+    const PREVIEW = true;
+    const box = document.querySelector('.cookie');
+    const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    const save = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+    const onConsent = (value) => {
+      document.dispatchEvent(new CustomEvent('cookieconsent', { detail: value }));
+      // if (value === 'accepted') { /* сюда — код счётчика Яндекс Метрики */ }
+    };
+    const saved = PREVIEW ? null : read();
+    if (saved) { onConsent(saved); return; }
+    setTimeout(() => { box.classList.add('is-visible'); }, 600);
+    box.querySelectorAll('[data-consent]').forEach((btn) => btn.addEventListener('click', () => {
+      const value = btn.dataset.consent;
+      save(value); onConsent(value);
+      box.classList.remove('is-visible');
+    }));
+  })();
+</script>
+<script>
+  /* Карточки: на тач-экранах переворот по тапу (на десктопе — по наведению, через CSS) */
+  document.querySelectorAll('.flip').forEach((card) => {
+    card.addEventListener('click', () => {
+      if (matchMedia('(hover: none)').matches) card.classList.toggle('is-flipped');
+    });
+  });
+</script>
+<script>
+  /* FAQ: аккордеон — открыт только один вопрос; повторный клик закрывает */
+  (() => {
+    const items = [...document.querySelectorAll('.faq-item')];
+    const set = (item, open) => {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.faq-q').setAttribute('aria-expanded', String(open));
+    };
+    items.forEach((item) => item.querySelector('.faq-q').addEventListener('click', () => {
+      const willOpen = !item.classList.contains('is-open');
+      items.forEach((other) => set(other, false));
+      set(item, willOpen);
+    }));
+  })();
+</script>
+<script>
+  /* Форма «Не пропустите запуск».
+     Отправка на сервер не подключена: впишите адрес обработчика в ENDPOINT
+     (например, свой API или сервис форм). Пока ENDPOINT пустой, данные никуда не уходят. */
+  (() => {
+    const ENDPOINT = '';
+    const form = document.getElementById('signup-form-id');
+    const btn = document.querySelector('.signup-submit');
+    const toast = document.querySelector('.signup-toast');
+    const consent = document.querySelector('.signup-consent');
+    const box = consent.querySelector('input');
+    const fields = [...form.querySelectorAll('.signup-field')];
+    const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    let timer;
+    const say = (text) => {
+      toast.firstElementChild.textContent = text;
+      toast.classList.add('is-visible');
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove('is-visible'), 3000);
+    };
+    fields.forEach((f) => f.addEventListener('input', () => f.classList.remove('is-error')));
+    box.addEventListener('change', () => consent.classList.remove('is-error'));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const empty = fields.filter((f) => !f.value.trim());
+      const email = fields.find((f) => f.type === 'email');
+      const badEmail = email.value.trim() && !emailOk(email.value.trim());
+      fields.forEach((f) => f.classList.toggle('is-error', empty.includes(f) || (f === email && badEmail)));
+      consent.classList.toggle('is-error', !box.checked);
+      if (empty.length || !box.checked) { say('Заполните все обязательные поля'); (empty[0] || box).focus(); return; }
+      if (badEmail) { say('Проверьте e-mail'); email.focus(); return; }
+      btn.disabled = true;
+      try {
+        if (ENDPOINT) {
+          const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: fields[0].value.trim(), email: email.value.trim(), consent: true }) });
+          if (!res.ok) throw new Error(res.status);
+        }
+        form.reset(); box.checked = false;
+        say('Спасибо! Напишем, когда откроем ранний доступ');
+      } catch (err) {
+        say('Не получилось отправить. Попробуйте ещё раз');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    // Кнопка на первом экране ведёт к форме
+    document.querySelector('.cta').addEventListener('click', () => {
+      if (typeof lenis !== 'undefined') lenis.scrollTo('#early', { offset: -130 });
+      else document.getElementById('early').scrollIntoView({ behavior: 'smooth' });
+    });
+  })();
+</script>
+<script>
+  /* ───────── Витрина приложения: эффект мыши + металлическая сфера + параллакс ─────────
+     Тот же Light Trail, что на первом экране (Radius 0.23 · Strength 0.6 · Turbulence 0.45 ·
+     Tail 0.5 · Distortion 0.3, лёгкая хроматическая аберрация).
+     Слои: нижний canvas (фон + сетка, искажаются) → телефон и его тексты (DOM, чёткие) →
+     верхний canvas (сфера: рельеф из силуэта + неподвижная «студия», вращается, искажается) →
+     «пузыри» сообщений (DOM). Оба canvas считают один и тот же след мыши.
+     Параллакс: сфера и «пузыри» слегка смещаются по горизонтали вслед за мышью. */
+  (() => {
+    const S = {
+      radius: 0.23, strength: 0.6, turbulence: 0.45, bloom: 0.35, tail: 0.5, distortion: 0.3,
+      chroma: 0.004,
+      spin: 30,              // секунд на оборот сферы
+      grain: 0.05,           // зерно на металле
+      // параллакс по глубине: чем ближе слой к зрителю, тем больше сдвиг и мягче инерция
+      // (телефон — опорная плоскость, z = 0)
+      depth: { globe: { px: 26, k: 3.2 }, bubbles: { px: 15, k: 4.4 }, phone: { px: 7, k: 5.6 } },
+    };
+    const root = document.querySelector('.app-preview');
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const W = 1440, H = 794, ASPECT = W / H, SIM_SCALE = 0.25;
+    const globeImg = root.querySelector('.ap-globe');
+    const bubbles = [...root.querySelectorAll('.ap-bubble')];
+
+    /* ---------- параллакс (работает и без WebGL) ---------- */
+    let parTarget = 0;
+    const layers = [
+      { el: globeImg, ...S.depth.globe, v: 0 },
+      ...bubbles.map((el) => ({ el, ...S.depth.bubbles, v: 0 })),       // сообщения — одна плоскость
+      ...[...root.querySelectorAll('.ap-phone, .ap-screen')].map((el) => ({ el, ...S.depth.phone, v: 0 })),
+    ].filter((l) => l.el);
+    window.addEventListener('pointermove', (e) => {
+      const r = root.getBoundingClientRect();
+      const inside = e.clientY >= r.top && e.clientY <= r.bottom;
+      parTarget = inside ? Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)) : 0;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { parTarget = 0; });
+    const applyParallax = (dt) => {
+      for (const l of layers) {
+        l.v += (parTarget - l.v) * (1 - Math.exp(-dt * l.k));
+        l.x = -l.v * l.px;                    // ближние слои уходят дальше от курсора
+        l.el.style.translate = `${l.x.toFixed(2)}px 0`;
+      }
+      return layers[0].el === globeImg ? layers[0].x : 0;
+    };
+
+    /* ---------- WebGL ---------- */
+    const VS = `#version 300 es
+      in vec2 p; out vec2 uv;
+      void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+    const NOISE = `
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }`;
+    const SIM = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uPrev;
+      uniform vec2 uA, uB, uVel;
+      uniform float uAspect, uDt, uTime, uRadius, uStrength, uTail, uTurb, uActive;
+      ${NOISE}
+      void main() {
+        vec4 c = texture(uPrev, uv);
+        vec2 n = vec2(noise(uv * 7. + uTime * .5), noise(uv * 7. + 31.7 - uTime * .5)) - .5;
+        vec4 s = texture(uPrev, uv - c.gb * uDt * .35 - n * uTurb * .012 * c.r);
+        float keep = pow(mix(.965, .997, uTail), uDt * 60.);
+        float d = s.r * keep; vec2 v = s.gb * keep; float fresh = s.a * pow(.93, uDt * 60.);
+        vec2 asp = vec2(uAspect, 1.), p = (uv - uA) * asp, ab = (uB - uA) * asp;
+        float h = clamp(dot(p, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
+        float dist = length(p - ab * h);
+        float f = exp(-dist * dist / (uRadius * uRadius)) * uActive;
+        d = mix(d, 1., clamp(f * uStrength * 1.4, 0., 1.));
+        v = mix(v, uVel, clamp(f * .6, 0., 1.));
+        o = vec4(d, v, max(fresh, f));
+      }`;
+    // общий расчёт сдвига и аберрации
+    const WARP = `
+      uniform sampler2D uSim; uniform vec2 uTexel; uniform float uTime, uDistort, uTurb, uChroma;
+      void warp(vec2 uv, out vec2 p0, out vec2 ca, out float d) {
+        vec4 s = texture(uSim, uv); d = s.r;
+        float dx = texture(uSim, uv + vec2(uTexel.x, 0)).r - texture(uSim, uv - vec2(uTexel.x, 0)).r;
+        float dy = texture(uSim, uv + vec2(0, uTexel.y)).r - texture(uSim, uv - vec2(0, uTexel.y)).r;
+        vec2 wob = (vec2(noise(uv * 4. + uTime * .6), noise(uv * 4. - uTime * .6 + 5.)) - .5) * uTurb;
+        p0 = uv - s.gb * uDistort * .35 * d - vec2(dx, dy) * uDistort * .25 + wob * .06 * d;
+        vec2 dir = -s.gb * .6 - vec2(dx, dy) * 1.5; float dl = length(dir);
+        ca = (dl > 1e-4 ? dir / dl : vec2(0.)) * uChroma * smoothstep(0., .6, d);
+      }`;
+    const RENDER_BG = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uBg; uniform float uBloom;
+      ${NOISE}
+      ${WARP}
+      void main() {
+        vec2 p0, ca; float d; warp(uv, p0, ca, d);
+        vec3 col = vec3(texture(uBg, p0 + ca).r, texture(uBg, p0).g, texture(uBg, p0 - ca).b);
+        o = vec4(min(col + vec3(smoothstep(0., 1., d) * uBloom * .18), 1.), 1.);
+      }`;
+    const RENDER_GLOBE = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uDist; uniform vec2 uC, uSize; uniform float uAngle, uGrain;
+      ${NOISE}
+      ${WARP}
+      const vec2 RES = vec2(1440., 794.);
+      vec3 env(vec3 R) {                 // «студия» для тонкой проволоки: светлая, с узкой тёмной полосой
+        float y = R.y;
+        vec3 c = mix(vec3(.30, .31, .34), vec3(.80, .81, .84), smoothstep(-.9, -.15, y));
+        c = mix(c, vec3(.05, .05, .06), smoothstep(-.62, -.45, y) * (1. - smoothstep(-.45, -.3, y)));
+        c = mix(c, vec3(.98, .98, 1.), smoothstep(.12, .45, y));
+        c += vec3(1.) * .8 * smoothstep(.9, .99, dot(R, normalize(vec3(-.45, .65, .6))));
+        c -= .35 * smoothstep(.8, .98, dot(R, normalize(vec3(.75, -.15, .65))));   // тёмный боковой отражённый блик
+        return clamp(c, 0., 1.);
+      }
+      vec2 sdAt(vec2 tc) { return texture(uDist, tc).rg; }
+      vec4 shade(vec2 p) {
+        vec2 q = vec2(p.x, 1. - p.y) * RES - uC;
+        float lim = length(uSize) * .5 + 2.;
+        if (dot(q, q) > lim * lim) return vec4(0.);
+        float c = cos(uAngle), s = sin(uAngle);
+        vec2 ql = mat2(c, -s, s, c) * q;
+        vec2 tc = ql / uSize + .5;
+        if (any(lessThan(tc, vec2(0.))) || any(greaterThan(tc, vec2(1.)))) return vec4(0.);
+        vec2 sd = sdAt(tc);
+        float cov = clamp(sd.r + .5, 0., 1.);
+        if (cov <= 0.) return vec4(0.);
+        vec2 tx = 1. / uSize;
+        vec2 g = vec2(sdAt(tc + vec2(tx.x, 0.)).g - sdAt(tc - vec2(tx.x, 0.)).g,
+                      sdAt(tc + vec2(0., tx.y)).g - sdAt(tc - vec2(0., tx.y)).g) * .5;
+        vec3 n = normalize(vec3(-g * 1.8, 1.));                  // проволока — круглая трубка
+        vec2 nxy = mat2(c, s, -s, c) * n.xy;                      // свет не вращается вместе со сферой
+        vec3 N = normalize(vec3(nxy.x, -nxy.y, n.z));
+        vec3 col = env(reflect(vec3(0., 0., -1.), N));
+        col *= .92 + .08 * smoothstep(0., 2.5, sd.r);             // лёгкое затемнение кромки
+        col += (hash(floor((ql + 500.) * 2.)) - .5) * uGrain;
+        return vec4(clamp(col, 0., 1.) * cov, cov);
+      }
+      void main() {
+        vec2 p0, ca; float d; warp(uv, p0, ca, d);
+        vec4 g = shade(p0);
+        vec4 r = dot(ca, ca) > 0. ? shade(p0 + ca) : g;
+        vec4 b = dot(ca, ca) > 0. ? shade(p0 - ca) : g;
+        o = vec4(r.r, g.g, b.b, max(max(r.a, g.a), b.a));      // премультиплицированный цвет
+      }`;
+
+    const makeCtx = (canvas, fs, premult) => {
+      const gl = canvas.getContext('webgl2', { premultipliedAlpha: premult, alpha: premult, antialias: false });
+      if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
+      const compile = (type, src) => {
+        const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        return sh;
+      };
+      const program = (src) => {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, src));
+        gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+        const u = {};
+        for (let i = 0; i < gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i++) {
+          const name = gl.getActiveUniform(pr, i).name; u[name] = gl.getUniformLocation(pr, name);
+        }
+        return { pr, u };
+      };
+      const sim = program(SIM), render = program(fs);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const tex = () => {
+        const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const sw = Math.round(W * SIM_SCALE), sh = Math.round(H * SIM_SCALE);
+      const bufs = [0, 1].map(() => {
+        const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, sw, sh, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        return { t, fb };
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { gl, sim, render, tex, bufs, sw, sh, cur: 0, dpr, canvas };
+    };
+
+    const bgCanvas = root.querySelector('.ap-canvas--bg');
+    const fxCanvas = root.querySelector('.ap-canvas--fx');
+    let A, B;
+    try { A = makeCtx(bgCanvas, RENDER_BG, false); B = makeCtx(fxCanvas, RENDER_GLOBE, true); }
+    catch (e) { console.warn(e); A = B = null; }
+
+    // поле расстояний для силуэта сферы (как у фигуры на первом экране)
+    const edt = (mask, w, h, target) => {
+      const INF = 1e20, n = Math.max(w, h);
+      const f = new Float64Array(n), dd = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+      const out = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) out[i] = mask[i] === target ? INF : 0;
+      const pass = (len, get, set) => {
+        for (let q = 0; q < len; q++) f[q] = get(q);
+        let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+        for (let q = 1; q < len; q++) {
+          let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+          while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+          k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+        }
+        k = 0;
+        for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; dd[q] = (q - v[k]) ** 2 + f[v[k]]; }
+        for (let q = 0; q < len; q++) set(q, dd[q]);
+      };
+      for (let x = 0; x < w; x++) pass(h, (y) => out[y * w + x], (y, val) => { out[y * w + x] = val; });
+      for (let y = 0; y < h; y++) pass(w, (x) => out[y * w + x], (x, val) => { out[y * w + x] = val; });
+      return out;
+    };
+    const blur = (src, w, h, r, passes) => {
+      let a = Float32Array.from(src), b = new Float32Array(src.length);
+      for (let p = 0; p < passes; p++) {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let s = 0, n = 0;
+          for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < w) { s += a[y * w + xx]; n++; } }
+          b[y * w + x] = s / n;
+        }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let s = 0, n = 0;
+          for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { s += b[yy * w + x]; n++; } }
+          a[y * w + x] = s / n;
+        }
+      }
+      return a;
+    };
+
+    let bgTex, distTex;
+    const GLOBE = { w: 260, h: 262, base: Math.PI / 6,
+      cx: 357.767 + 130 * Math.cos(Math.PI / 6) - 131 * Math.sin(Math.PI / 6),
+      cy: 263.551 + 130 * Math.sin(Math.PI / 6) + 131 * Math.cos(Math.PI / 6) };
+
+    const prepare = async () => {
+      await (globeImg.decode ? globeImg.decode().catch(() => {}) : null);
+      // фон + сетка
+      const c = document.createElement('canvas'); c.width = A.canvas.width; c.height = A.canvas.height;
+      const ctx = c.getContext('2d'); ctx.scale(A.dpr, A.dpr);
+      const rr = root.getBoundingClientRect();
+      ctx.fillStyle = getComputedStyle(root).backgroundColor; ctx.fillRect(0, 0, W, H);
+      root.querySelectorAll('.grid i').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        ctx.fillStyle = getComputedStyle(el).backgroundColor;
+        ctx.fillRect(r.left - rr.left, r.top - rr.top, r.width, r.height);
+      });
+      bgTex = A.tex();
+      A.gl.pixelStorei(A.gl.UNPACK_FLIP_Y_WEBGL, true);
+      A.gl.texImage2D(A.gl.TEXTURE_2D, 0, A.gl.RGBA, A.gl.RGBA, A.gl.UNSIGNED_BYTE, c);
+      // силуэт сферы → поле расстояний (R — точное, G — сглаженное для нормалей)
+      const iw = globeImg.naturalWidth, ih = globeImg.naturalHeight;
+      const sc = document.createElement('canvas'); sc.width = iw; sc.height = ih;
+      const sctx = sc.getContext('2d'); sctx.drawImage(globeImg, 0, 0);
+      const px = sctx.getImageData(0, 0, iw, ih).data;
+      const inside = new Uint8Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) inside[i] = px[i * 4 + 3] > 140 ? 1 : 0;
+      const din = edt(inside, iw, ih, 1), dout = edt(inside, iw, ih, 0);
+      const k = iw / GLOBE.w;
+      const sdf = new Float32Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) sdf[i] = (inside[i] ? Math.sqrt(din[i]) - .5 : -(Math.sqrt(dout[i]) - .5)) / k;
+      const fine = blur(sdf, iw, ih, 1, 2), soft = blur(sdf, iw, ih, 3, 3);
+      const rg = new Float32Array(iw * ih * 2);
+      for (let i = 0; i < iw * ih; i++) { rg[i * 2] = fine[i]; rg[i * 2 + 1] = soft[i]; }
+      distTex = B.tex();
+      B.gl.texImage2D(B.gl.TEXTURE_2D, 0, B.gl.RG16F, iw, ih, 0, B.gl.RG, B.gl.FLOAT, rg);
+    };
+
+    /* ---------- мышь ---------- */
+    const mouse = { x: .5, y: .5, px: .5, py: .5, inside: false };
+    window.addEventListener('pointermove', (e) => {
+      const r = root.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
+      const inside = y >= 0 && y <= 1;
+      if (inside && !mouse.inside) { mouse.px = x; mouse.py = y; }
+      mouse.x = x; mouse.y = y; mouse.inside = inside;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { mouse.inside = false; });
+
+    const step = (C, uni, extra) => {
+      const { gl } = C; const src = C.bufs[C.cur], dst = C.bufs[1 - C.cur];
+      gl.useProgram(C.sim.pr); gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, C.sw, C.sh);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t);
+      const su = C.sim.u;
+      gl.uniform1i(su.uPrev, 0);
+      gl.uniform2f(su.uA, uni.ax, uni.ay); gl.uniform2f(su.uB, uni.bx, uni.by); gl.uniform2f(su.uVel, uni.vx, uni.vy);
+      gl.uniform1f(su.uAspect, ASPECT); gl.uniform1f(su.uDt, uni.dt); gl.uniform1f(su.uTime, uni.t);
+      gl.uniform1f(su.uRadius, S.radius * .22); gl.uniform1f(su.uStrength, S.strength);
+      gl.uniform1f(su.uTail, S.tail); gl.uniform1f(su.uTurb, S.turbulence); gl.uniform1f(su.uActive, uni.active);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      C.cur = 1 - C.cur;
+      gl.useProgram(C.render.pr); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, C.canvas.width, C.canvas.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const ru = C.render.u;
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dst.t);
+      gl.uniform1i(ru.uSim, 1); gl.uniform2f(ru.uTexel, 1 / C.sw, 1 / C.sh);
+      gl.uniform1f(ru.uTime, uni.t); gl.uniform1f(ru.uDistort, S.distortion);
+      gl.uniform1f(ru.uTurb, S.turbulence); gl.uniform1f(ru.uChroma, S.chroma);
+      extra(gl, ru);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    let last = performance.now(), visible = false, ready = false, raf = 0;
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+      const g = applyParallax(dt);
+      if (ready) {
+        const len = Math.hypot((mouse.x - mouse.px) * ASPECT, mouse.y - mouse.py);
+        const speed = len / Math.max(dt, 1e-3);
+        const active = mouse.inside ? Math.min(len * W / 6, 1) : 0;
+        const mag = .6 + Math.min(speed, 2) * .45;
+        const uni = { ax: mouse.px, ay: mouse.py, bx: mouse.x, by: mouse.y, dt, t: now / 1000, active,
+          vx: len ? (mouse.x - mouse.px) * ASPECT / len * mag / ASPECT : 0, vy: len ? (mouse.y - mouse.py) / len * mag : 0 };
+        mouse.px = mouse.x; mouse.py = mouse.y;
+        step(A, uni, (gl, u) => {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bgTex);
+          gl.uniform1i(u.uBg, 0); gl.uniform1f(u.uBloom, S.bloom);
+        });
+        step(B, uni, (gl, u) => {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, distTex);
+          gl.uniform1i(u.uDist, 0);
+          gl.uniform2f(u.uC, GLOBE.cx + g, GLOBE.cy); gl.uniform2f(u.uSize, GLOBE.w, GLOBE.h);
+          gl.uniform1f(u.uAngle, GLOBE.base + (now / 1000) * Math.PI * 2 / S.spin);
+          gl.uniform1f(u.uGrain, S.grain);
+        });
+      }
+      if (visible) raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }).observe(root);
+
+    // тяжёлый расчёт поля — только когда секция близко к экрану и браузер свободен (не мешает загрузке)
+    const whenNear = (el, fn) => {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(fn, { timeout: 500 });
+      }, { rootMargin: '800px 0px' });
+      io.observe(el);
+    };
+    if (A && B) whenNear(root, () => {
+      prepare().then(() => {
+        ready = true;
+        root.classList.add('is-gl');   // показываем canvas, прячем DOM-сферу
+      }).catch((e) => console.warn(e));
+    });
+  })();
+</script>
+<script>
+  /* ───────── FAQ: металлический «атом» ─────────
+     Как на первом экране и в витрине приложения: фигура строится из силуэта (поле расстояний →
+     рельеф трубки) и освещается неподвижной «студией» — вращается, а блики стоят на месте.
+     При наведении мышь оставляет тот же Light Trail: фигура искажается с лёгкой хроматической
+     аберрацией. Без параллакса. Canvas — только вокруг фигуры. */
+  (() => {
+    const S = {
+      radius: 0.23, strength: 0.6, turbulence: 0.45, tail: 0.5, distortion: 0.3, chroma: 0.004,
+      spin: 40,          // секунд на оборот
+      grain: 0.05,
+    };
+    const root = document.querySelector('.faq');
+    const img = root && root.querySelector('.faq-atom');
+    const canvas = root && root.querySelector('.faq-canvas');
+    if (!img || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const W = 360, H = 360, ASPECT = 1, SIM_SCALE = 0.3;
+    const K = 794 / H;                                  // те же пиксельные размеры следа, что в витрине
+    const SHAPE = { w: 242, h: 274, cx: W / 2, cy: H / 2 };
+
+
+    const VS = `#version 300 es
+      in vec2 p; out vec2 uv;
+      void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+    const NOISE = `
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+      }`;
+    const SIM = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uPrev;
+      uniform vec2 uA, uB, uVel;
+      uniform float uAspect, uDt, uTime, uRadius, uStrength, uTail, uTurb, uActive;
+      ${NOISE}
+      void main() {
+        vec4 c = texture(uPrev, uv);
+        vec2 n = vec2(noise(uv * 7. + uTime * .5), noise(uv * 7. + 31.7 - uTime * .5)) - .5;
+        vec4 s = texture(uPrev, uv - c.gb * uDt * .35 - n * uTurb * .012 * c.r);
+        float keep = pow(mix(.965, .997, uTail), uDt * 60.);
+        float d = s.r * keep; vec2 v = s.gb * keep; float fresh = s.a * pow(.93, uDt * 60.);
+        vec2 asp = vec2(uAspect, 1.), p = (uv - uA) * asp, ab = (uB - uA) * asp;
+        float h = clamp(dot(p, ab) / max(dot(ab, ab), 1e-6), 0., 1.);
+        float dist = length(p - ab * h);
+        float f = exp(-dist * dist / (uRadius * uRadius)) * uActive;
+        d = mix(d, 1., clamp(f * uStrength * 1.4, 0., 1.));
+        v = mix(v, uVel, clamp(f * .6, 0., 1.));
+        o = vec4(d, v, max(fresh, f));
+      }`;
+    // общий расчёт сдвига и аберрации
+    const WARP = `
+      uniform sampler2D uSim; uniform vec2 uTexel; uniform float uTime, uDistort, uTurb, uChroma;
+      void warp(vec2 uv, out vec2 p0, out vec2 ca, out float d) {
+        vec4 s = texture(uSim, uv); d = s.r;
+        float dx = texture(uSim, uv + vec2(uTexel.x, 0)).r - texture(uSim, uv - vec2(uTexel.x, 0)).r;
+        float dy = texture(uSim, uv + vec2(0, uTexel.y)).r - texture(uSim, uv - vec2(0, uTexel.y)).r;
+        vec2 wob = (vec2(noise(uv * 4. + uTime * .6), noise(uv * 4. - uTime * .6 + 5.)) - .5) * uTurb;
+        p0 = uv - s.gb * uDistort * .35 * d - vec2(dx, dy) * uDistort * .25 + wob * .06 * d;
+        vec2 dir = -s.gb * .6 - vec2(dx, dy) * 1.5; float dl = length(dir);
+        ca = (dl > 1e-4 ? dir / dl : vec2(0.)) * uChroma * smoothstep(0., .6, d);
+      }`;
+    const RENDER_ATOM = `#version 300 es
+      precision highp float;
+      in vec2 uv; out vec4 o;
+      uniform sampler2D uDist; uniform vec2 uC, uSize, uRes; uniform float uAngle, uGrain;
+      ${NOISE}
+      ${WARP}
+      vec3 env(vec3 R) {                 // «студия» для тонкой проволоки: светлая, с узкой тёмной полосой
+        float y = R.y;
+        vec3 c = mix(vec3(.30, .31, .34), vec3(.80, .81, .84), smoothstep(-.9, -.15, y));
+        c = mix(c, vec3(.05, .05, .06), smoothstep(-.62, -.45, y) * (1. - smoothstep(-.45, -.3, y)));
+        c = mix(c, vec3(.98, .98, 1.), smoothstep(.12, .45, y));
+        c += vec3(1.) * .8 * smoothstep(.9, .99, dot(R, normalize(vec3(-.45, .65, .6))));
+        c -= .35 * smoothstep(.8, .98, dot(R, normalize(vec3(.75, -.15, .65))));   // тёмный боковой отражённый блик
+        return clamp(c, 0., 1.);
+      }
+      vec2 sdAt(vec2 tc) { return texture(uDist, tc).rg; }
+      vec4 shade(vec2 p) {
+        vec2 q = vec2(p.x, 1. - p.y) * uRes - uC;
+        float lim = length(uSize) * .5 + 2.;
+        if (dot(q, q) > lim * lim) return vec4(0.);
+        float c = cos(uAngle), s = sin(uAngle);
+        vec2 ql = mat2(c, -s, s, c) * q;
+        vec2 tc = ql / uSize + .5;
+        if (any(lessThan(tc, vec2(0.))) || any(greaterThan(tc, vec2(1.)))) return vec4(0.);
+        vec2 sd = sdAt(tc);
+        float cov = clamp(sd.r + .5, 0., 1.);
+        if (cov <= 0.) return vec4(0.);
+        vec2 tx = 1. / uSize;
+        vec2 g = vec2(sdAt(tc + vec2(tx.x, 0.)).g - sdAt(tc - vec2(tx.x, 0.)).g,
+                      sdAt(tc + vec2(0., tx.y)).g - sdAt(tc - vec2(0., tx.y)).g) * .5;
+        vec3 n = normalize(vec3(-g * 1.8, 1.));                  // проволока — круглая трубка
+        vec2 nxy = mat2(c, s, -s, c) * n.xy;                      // свет не вращается вместе со сферой
+        vec3 N = normalize(vec3(nxy.x, -nxy.y, n.z));
+        vec3 col = env(reflect(vec3(0., 0., -1.), N));
+        col *= .92 + .08 * smoothstep(0., 2.5, sd.r);             // лёгкое затемнение кромки
+        col += (hash(floor((ql + 500.) * 2.)) - .5) * uGrain;
+        return vec4(clamp(col, 0., 1.) * cov, cov);
+      }
+      void main() {
+        vec2 p0, ca; float d; warp(uv, p0, ca, d);
+        vec4 g = shade(p0);
+        vec4 r = dot(ca, ca) > 0. ? shade(p0 + ca) : g;
+        vec4 b = dot(ca, ca) > 0. ? shade(p0 - ca) : g;
+        o = vec4(r.r, g.g, b.b, max(max(r.a, g.a), b.a));      // премультиплицированный цвет
+      }`;
+
+    const makeCtx = (canvas, fs, premult) => {
+      const gl = canvas.getContext('webgl2', { premultipliedAlpha: premult, alpha: premult, antialias: false });
+      if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
+      const compile = (type, src) => {
+        const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        return sh;
+      };
+      const program = (src) => {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, src));
+        gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+        const u = {};
+        for (let i = 0; i < gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i++) {
+          const name = gl.getActiveUniform(pr, i).name; u[name] = gl.getUniformLocation(pr, name);
+        }
+        return { pr, u };
+      };
+      const sim = program(SIM), render = program(fs);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const tex = () => {
+        const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const sw = Math.round(W * SIM_SCALE), sh = Math.round(H * SIM_SCALE);
+      const bufs = [0, 1].map(() => {
+        const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, sw, sh, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        return { t, fb };
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { gl, sim, render, tex, bufs, sw, sh, cur: 0, dpr, canvas };
+    };
+
+    let C;
+    try { C = makeCtx(canvas, RENDER_ATOM, true); } catch (e) { console.warn(e); C = null; }
+
+    // поле расстояний для силуэта сферы (как у фигуры на первом экране)
+    const edt = (mask, w, h, target) => {
+      const INF = 1e20, n = Math.max(w, h);
+      const f = new Float64Array(n), dd = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+      const out = new Float64Array(w * h);
+      for (let i = 0; i < w * h; i++) out[i] = mask[i] === target ? INF : 0;
+      const pass = (len, get, set) => {
+        for (let q = 0; q < len; q++) f[q] = get(q);
+        let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+        for (let q = 1; q < len; q++) {
+          let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+          while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+          k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+        }
+        k = 0;
+        for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; dd[q] = (q - v[k]) ** 2 + f[v[k]]; }
+        for (let q = 0; q < len; q++) set(q, dd[q]);
+      };
+      for (let x = 0; x < w; x++) pass(h, (y) => out[y * w + x], (y, val) => { out[y * w + x] = val; });
+      for (let y = 0; y < h; y++) pass(w, (x) => out[y * w + x], (x, val) => { out[y * w + x] = val; });
+      return out;
+    };
+    const blur = (src, w, h, r, passes) => {
+      let a = Float32Array.from(src), b = new Float32Array(src.length);
+      for (let p = 0; p < passes; p++) {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let s = 0, n = 0;
+          for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < w) { s += a[y * w + xx]; n++; } }
+          b[y * w + x] = s / n;
+        }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let s = 0, n = 0;
+          for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { s += b[yy * w + x]; n++; } }
+          a[y * w + x] = s / n;
+        }
+      }
+      return a;
+    };
+
+    let distTex;
+    const prepare = async () => {
+      await (img.decode ? img.decode().catch(() => {}) : null);
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const sc = document.createElement('canvas'); sc.width = iw; sc.height = ih;
+      const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0);
+      const px = sctx.getImageData(0, 0, iw, ih).data;
+      const inside = new Uint8Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) inside[i] = px[i * 4 + 3] > 128 ? 1 : 0;
+      const din = edt(inside, iw, ih, 1), dout = edt(inside, iw, ih, 0);
+      const k = iw / SHAPE.w;
+      const sdf = new Float32Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) sdf[i] = (inside[i] ? Math.sqrt(din[i]) - .5 : -(Math.sqrt(dout[i]) - .5)) / k;
+      const fine = blur(sdf, iw, ih, 1, 2), soft = blur(sdf, iw, ih, 3, 3);
+      const rg = new Float32Array(iw * ih * 2);
+      for (let i = 0; i < iw * ih; i++) { rg[i * 2] = fine[i]; rg[i * 2 + 1] = soft[i]; }
+      distTex = C.tex();
+      C.gl.texImage2D(C.gl.TEXTURE_2D, 0, C.gl.RG16F, iw, ih, 0, C.gl.RG, C.gl.FLOAT, rg);
+    };
+
+    /* мышь — в координатах canvas вокруг фигуры */
+    const mouse = { x: .5, y: .5, px: .5, py: .5, inside: false };
+    window.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
+      const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      if (inside && !mouse.inside) { mouse.px = x; mouse.py = y; }
+      mouse.x = x; mouse.y = y; mouse.inside = inside;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { mouse.inside = false; });
+
+    let last = performance.now(), visible = false, ready = false, raf = 0;
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+      const g = 0;                                      // без параллакса
+      if (ready) {
+        const { gl } = C; const src = C.bufs[C.cur], dst = C.bufs[1 - C.cur];
+        const len = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py);
+        const speed = len / Math.max(dt, 1e-3);
+        const active = mouse.inside ? Math.min(len * W / 6, 1) : 0;
+        const mag = (.6 + Math.min(speed, 2) * .45) / K;
+        gl.useProgram(C.sim.pr); gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, C.sw, C.sh);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t);
+        const su = C.sim.u;
+        gl.uniform1i(su.uPrev, 0);
+        gl.uniform2f(su.uA, mouse.px, mouse.py); gl.uniform2f(su.uB, mouse.x, mouse.y);
+        gl.uniform2f(su.uVel, len ? (mouse.x - mouse.px) / len * mag : 0, len ? (mouse.y - mouse.py) / len * mag : 0);
+        gl.uniform1f(su.uAspect, ASPECT); gl.uniform1f(su.uDt, dt); gl.uniform1f(su.uTime, now / 1000);
+        gl.uniform1f(su.uRadius, S.radius * .22 * K); gl.uniform1f(su.uStrength, S.strength);
+        gl.uniform1f(su.uTail, S.tail); gl.uniform1f(su.uTurb, S.turbulence); gl.uniform1f(su.uActive, active);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        C.cur = 1 - C.cur;
+        mouse.px = mouse.x; mouse.py = mouse.y;
+        gl.useProgram(C.render.pr); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, C.canvas.width, C.canvas.height);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const ru = C.render.u;
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dst.t);
+        gl.uniform1i(ru.uSim, 1); gl.uniform2f(ru.uTexel, 1 / C.sw, 1 / C.sh);
+        gl.uniform1f(ru.uTime, now / 1000); gl.uniform1f(ru.uDistort, S.distortion * K * .7);
+        gl.uniform1f(ru.uTurb, S.turbulence); gl.uniform1f(ru.uChroma, S.chroma * .9);   // на тонкой проволоке аберрация заметнее — держим слабее
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, distTex);
+        gl.uniform1i(ru.uDist, 0);
+        gl.uniform2f(ru.uRes, W, H);
+        gl.uniform2f(ru.uC, SHAPE.cx + g, SHAPE.cy); gl.uniform2f(ru.uSize, SHAPE.w, SHAPE.h);
+        gl.uniform1f(ru.uAngle, (now / 1000) * Math.PI * 2 / S.spin);
+        gl.uniform1f(ru.uGrain, S.grain);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      if (visible) raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }).observe(root);
+
+    if (C) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(() =>
+          prepare().then(() => { ready = true; root.classList.add('is-gl'); }).catch((e) => console.warn(e)), { timeout: 500 });
+      }, { rootMargin: '800px 0px' });
+      io.observe(root);
+    }
+  })();
+</script>
+<script>
+  /* Пиксельный эффект при наведении: фото плавно распадается на крупные пиксели, при уходе собирается обратно.
+     Работает для аватара в витрине и для фото в «Кому подойдёт Сплав?». */
+  (() => {
+    if (!window.gsap) return;
+    const pixelHover = (box, MAX) => {                 // MAX — размер «пикселя» в точках холста
+      const img = box.querySelector('img');
+      const cv = box.querySelector('.px-canvas');
+      if (!img || !cv) return;
+      const ctx = cv.getContext('2d');
+      const tmp = document.createElement('canvas'); const tctx = tmp.getContext('2d');
+      const W = cv.width, H = cv.height;
+      const st = { p: 1 }; let shown = -1;
+      const draw = () => {
+        const p = Math.max(1, Math.round(st.p));
+        if (p === shown) return; shown = p;
+        cv.style.opacity = p > 1 ? 1 : 0;
+        if (p === 1) return;
+        const nw = Math.max(1, Math.round(W / p)), nh = Math.max(1, Math.round(H / p));
+        tmp.width = nw; tmp.height = nh;
+        tctx.imageSmoothingEnabled = true; tctx.drawImage(img, 0, 0, nw, nh);
+        ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, W, H);
+      };
+      const to = (p, d, ease) => gsap.to(st, { p, duration: d, ease, overwrite: true, onUpdate: draw });
+      box.addEventListener('pointerenter', () => to(MAX, .5, M3.emph));     // M3 emphasized, long2
+      box.addEventListener('pointerleave', () => to(1, .3, M3.emph));       // обратно быстрее, medium2
+    };
+    document.querySelectorAll('.ap-avatar, .who-media').forEach((box) => pixelHover(box, 24));   // 12 px на экране
+  })();
+</script>
+<script>
+  /* «Змейка»: при наведении буквы по очереди прокручиваются на один оборот вверх
+     и всегда доезжают до конца (без обратного хода), поэтому при резком
+     наведении/уходе ничего не замирает. Копия буквы идентична, сброс незаметен. */
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('.roll').forEach((el) => {
+      const letters = [...el.querySelectorAll('.ch > span')];
+      let running = false;
+      const roll = () => {
+        if (running || reduce.matches) return;
+        running = true;
+        const anims = letters.map((s, i) => s.animate(
+          [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }],
+          { duration: 300, delay: i * 16, easing: 'cubic-bezier(.2, 0, 0, 1)' }   /* M3 emphasized, medium2 */));
+        anims[anims.length - 1].finished.then(() => { running = false; });
+      };
+      el.addEventListener('mouseenter', roll);
+      el.addEventListener('focus', () => { if (el.matches(':focus-visible')) roll(); });
+    });
+  })();
+</script>
+</body>
+</html>
