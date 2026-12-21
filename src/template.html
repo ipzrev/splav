@@ -202,7 +202,6 @@
   .faq-title { position: absolute; left: 41px; top: 68px; width: 1360px; margin: 0; text-align: center;
                font-weight: {{Q_W}}; font-size: 24px; letter-spacing: -0.77px; text-transform: uppercase; color: var(--ink);
                transform: translateY({{S_DY}}px); }
-  .faq-rule { position: absolute; left: 41px; top: 141px; width: 1360px; height: 1px; background: rgba(17, 17, 17, .05); }
   /* металлический «атом» справа: DOM-картинка — запасной вариант, при WebGL рисует canvas */
   .faq-atom-wrap { position: relative; width: 268px; height: 303px; margin: 64px auto 0; pointer-events: none; }   /* по центру, 64px под последним вопросом */
   .faq-atom { display: block; width: 268px; height: 303px; }
@@ -520,7 +519,6 @@
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <canvas class="faq-bg" aria-hidden="true"></canvas>
   <h2 class="faq-title cond" id="faq-title">FAQ</h2>
-  <div class="faq-rule" aria-hidden="true"></div>
   <ul class="faq-list">
     <li class="faq-item">
       <button class="faq-q cond" type="button" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">
