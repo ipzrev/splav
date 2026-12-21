@@ -1720,13 +1720,13 @@
       }`;
     // общий расчёт сдвига и аберрации
     const WARP = `
-      uniform sampler2D uSim; uniform vec2 uTexel; uniform float uTime, uDistort, uTurb, uChroma;
+      uniform sampler2D uSim; uniform vec2 uTexel; uniform float uTime, uDistort, uTurb, uChroma, uK;
       void warp(vec2 uv, out vec2 p0, out vec2 ca, out float d) {
         vec4 s = texture(uSim, uv); d = s.r;
         float dx = texture(uSim, uv + vec2(uTexel.x, 0)).r - texture(uSim, uv - vec2(uTexel.x, 0)).r;
         float dy = texture(uSim, uv + vec2(0, uTexel.y)).r - texture(uSim, uv - vec2(0, uTexel.y)).r;
         vec2 wob = (vec2(noise(uv * 4. + uTime * .6), noise(uv * 4. - uTime * .6 + 5.)) - .5) * uTurb;
-        p0 = uv - s.gb * uDistort * .35 * d - vec2(dx, dy) * uDistort * .25 + wob * .06 * d;
+        p0 = uv - s.gb * uDistort * .35 * d * uK - vec2(dx, dy) * uDistort * .25 + wob * .06 * d * uK;   // uK — тот же сдвиг в пикселях, что на первом экране
         vec2 dir = -s.gb * .6 - vec2(dx, dy) * 1.5; float dl = length(dir);
         ca = (dl > 1e-4 ? dir / dl : vec2(0.)) * uChroma * smoothstep(0., .6, d);
       }`;
@@ -1923,7 +1923,7 @@
         const ru = C.render.u;
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dst.t);
         gl.uniform1i(ru.uSim, 1); gl.uniform2f(ru.uTexel, 1 / C.sw, 1 / C.sh);
-        gl.uniform1f(ru.uTime, now / 1000); gl.uniform1f(ru.uDistort, S.distortion * K * .7);
+        gl.uniform1f(ru.uTime, now / 1000); gl.uniform1f(ru.uDistort, S.distortion * K); gl.uniform1f(ru.uK, K);
         gl.uniform1f(ru.uTurb, S.turbulence); gl.uniform1f(ru.uChroma, S.chroma * .9);   // на тонкой проволоке аберрация заметнее — держим слабее
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, distTex);
         gl.uniform1i(ru.uDist, 0);
