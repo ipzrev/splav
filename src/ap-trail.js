@@ -139,6 +139,7 @@
       void main() {
         vec2 p0, ca; float d; warp(uv, p0, ca, d);
         vec4 g = shade(p0);
+        ca *= .12;                                     // на тонкой проволоке аберрация заметнее — ослабляем (~1 px)
         vec4 r = dot(ca, ca) > 0. ? shade(p0 + ca) : g;
         vec4 b = dot(ca, ca) > 0. ? shade(p0 - ca) : g;
         o = vec4(r.r, g.g, b.b, max(max(r.a, g.a), b.a));      // премультиплицированный цвет
