@@ -4,7 +4,15 @@
  * Затем: Развернуть → Новое развёртывание → Тип «Веб-приложение»,
  *   Выполнять от имени: «Я», Доступ: «Все» → Развернуть → скопировать URL (…/exec).
  */
+const SHEET_ID = '1OQ0_PgQt3940UzSxSmoubN623LnkcZp7uiVi1lObhk0';   // таблица «Сплав — заявки на ранний доступ»
 const SHEET_NAME = 'Лист1';
+// открываем таблицу по ID — работает, даже если проект создан отдельно, а не из меню таблицы
+const sheet = () => SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
+
+// проверка: откройте адрес /exec в браузере — должно показать {"ok":true,"sheet":true}
+function doGet() {
+  return json({ ok: true, sheet: !!sheet() });
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -16,8 +24,7 @@ function doPost(e) {
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || data.consent !== true) {
       return json({ ok: false, error: 'bad request' });
     }
-    SpreadsheetApp.getActive().getSheetByName(SHEET_NAME)
-      .appendRow([new Date(), name, email, 'да', clean(data.page, 300)]);
+    sheet().appendRow([new Date(), name, email, 'да', clean(data.page, 300)]);
     return json({ ok: true });
   } catch (err) {
     return json({ ok: false, error: String(err) });
