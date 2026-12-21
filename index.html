@@ -643,7 +643,9 @@ html.lenis body {
 </script>
 <script>
   /* Плавная прокрутка всей страницы; ссылки-якоря тоже едут плавно */
-  const lenis = new Lenis({ autoRaf: true, lerp: 0.2, anchors: { offset: -130 } });
+  // переход по якорям — чуть мягче обычной прокрутки: 1.1 с, плавное торможение в конце
+  const ANCHOR = { offset: -130, duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) };
+  const lenis = new Lenis({ autoRaf: true, lerp: 0.2, anchors: ANCHOR });
 </script>
 <script>
   /* GSAP 3.15.1 + ScrollTrigger (стандартная лицензия GreenSock, бесплатно) — встроены */
@@ -1341,7 +1343,7 @@ html.lenis body {
     });
     // Кнопка на первом экране ведёт к форме
     document.querySelector('.cta').addEventListener('click', () => {
-      if (typeof lenis !== 'undefined') lenis.scrollTo('#early', { offset: -130 });
+      if (typeof lenis !== 'undefined') lenis.scrollTo('#early', ANCHOR);
       else document.getElementById('early').scrollIntoView({ behavior: 'smooth' });
     });
   })();
