@@ -1273,7 +1273,8 @@
       if (badEmail) { say('Проверьте e-mail'); email.focus(); return; }
       btn.disabled = true;
       try {
-        if (ENDPOINT) {
+        if (!ENDPOINT) throw new Error('ENDPOINT не задан');   // без адреса не показываем ложное «Спасибо»
+        {
           // text/plain — «простой» запрос без предварительной проверки CORS, Apps Script его принимает
           const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ name: fields[0].value.trim(), email: email.value.trim(), consent: true, page: location.href }) });

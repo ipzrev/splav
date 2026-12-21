@@ -1295,7 +1295,7 @@ html.lenis body {
      ENDPOINT — адрес веб-приложения Google Apps Script (Развернуть → Веб-приложение → URL, оканчивается на /exec).
      Пока ENDPOINT пустой, данные никуда не уходят. */
   (() => {
-    const ENDPOINT = '';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbycXr-BlClFyLDnAOjoylcxSehmDBFPx6jkRLa6QF4dxqreRGf5XV4kW1sqWqULi1chLQ/exec';
     const form = document.getElementById('signup-form-id');
     const btn = document.querySelector('.signup-submit');
     const toast = document.querySelector('.signup-toast');
@@ -1323,7 +1323,8 @@ html.lenis body {
       if (badEmail) { say('Проверьте e-mail'); email.focus(); return; }
       btn.disabled = true;
       try {
-        if (ENDPOINT) {
+        if (!ENDPOINT) throw new Error('ENDPOINT не задан');   // без адреса не показываем ложное «Спасибо»
+        {
           // text/plain — «простой» запрос без предварительной проверки CORS, Apps Script его принимает
           const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ name: fields[0].value.trim(), email: email.value.trim(), consent: true, page: location.href }) });
