@@ -15,7 +15,7 @@
     if (!img || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const W = 360, H = 360, ASPECT = 1, SIM_SCALE = 0.3;
     const K = 794 / H;                                  // те же пиксельные размеры следа, что в витрине
-    const SHAPE = { w: 242, h: 274, cx: W / 2, cy: H / 2 };
+    const SHAPE = { w: 268, h: 303, cx: W / 2, cy: H / 2 };   // ×1.11 — в размер сферы и первого шейпа
 
 
     const VS = `#version 300 es

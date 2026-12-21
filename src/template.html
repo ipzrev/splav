@@ -204,9 +204,9 @@
                transform: translateY({{S_DY}}px); }
   .faq-rule { position: absolute; left: 41px; top: 141px; width: 1360px; height: 1px; background: rgba(17, 17, 17, .05); }
   /* металлический «атом» справа: DOM-картинка — запасной вариант, при WebGL рисует canvas */
-  .faq-atom-wrap { position: relative; width: 242px; height: 274px; margin: 64px auto 0; pointer-events: none; }   /* по центру, 64px под последним вопросом */
-  .faq-atom { display: block; width: 242px; height: 274px; }
-  .faq-canvas { position: absolute; left: -59px; top: -43px; width: 360px; height: 360px; pointer-events: none; opacity: 0; transition: opacity var(--m3-medium2) var(--m3-std-in); }
+  .faq-atom-wrap { position: relative; width: 268px; height: 303px; margin: 64px auto 0; pointer-events: none; }   /* по центру, 64px под последним вопросом */
+  .faq-atom { display: block; width: 268px; height: 303px; }
+  .faq-canvas { position: absolute; left: -46px; top: -28.5px; width: 360px; height: 360px; pointer-events: none; opacity: 0; transition: opacity var(--m3-medium2) var(--m3-std-in); }
   .faq.is-gl .faq-canvas { opacity: 1; }
   .faq.is-gl .faq-atom { visibility: hidden; }
   .faq-list { width: 725px; margin: 0 0 0 358.5px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
@@ -556,7 +556,7 @@
     </li>
   </ul>
   <div class="faq-atom-wrap" aria-hidden="true">
-    <img class="faq-atom" src="data:image/png;base64,{{ATOM}}" alt="" width="242" height="274">
+    <img class="faq-atom" src="data:image/png;base64,{{ATOM}}" alt="" width="268" height="303">
     <canvas class="faq-canvas"></canvas>
   </div>
 </section>
@@ -1675,7 +1675,7 @@
     if (!img || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const W = 360, H = 360, ASPECT = 1, SIM_SCALE = 0.3;
     const K = 794 / H;                                  // те же пиксельные размеры следа, что в витрине
-    const SHAPE = { w: 242, h: 274, cx: W / 2, cy: H / 2 };
+    const SHAPE = { w: 268, h: 303, cx: W / 2, cy: H / 2 };   // ×1.11 — в размер сферы и первого шейпа
 
 
     const VS = `#version 300 es
