@@ -838,17 +838,22 @@ html.lenis body {
       uniform vec2 uShapeC, uShapeS;   // центр и размер фигуры, CSS px (ось Y вниз)
       // появление заголовка по строкам — сдвигом прямо в шейдере, без перерисовки текстуры
       uniform vec4 uLine[2];           // окно строки: y верх, y низ (CSS px, ось Y вниз), сдвиг текста вниз, 0
+      uniform vec3 uInk;               // цвет текста
+      // В текстуре текста каждая строка заголовка — в своём канале (R — 1-я, G — 2-я, B — подзаголовок),
+      // поэтому выносные элементы (р, у, д) одной строки никогда не попадают в окно другой.
+      float lineAt(int i, vec2 p, float py) {
+        vec4 L = uLine[i];
+        if (L.y <= L.x) { vec4 t = texture(uText, p); return i == 0 ? t.r : t.g; }   // окна нет — строка как есть
+        if (py < L.x || py > L.y) return 0.;
+        float sy = py - L.z;                                      // откуда брать текст
+        if (sy < L.x || sy > L.y) return 0.;
+        vec4 t = texture(uText, vec2(p.x, 1. - sy / 794.));
+        return i == 0 ? t.r : t.g;
+      }
       vec4 textAt(vec2 p) {
         float py = (1. - p.y) * 794.;
-        for (int i = 0; i < 2; i++) {
-          vec4 L = uLine[i];
-          if (L.y > L.x && py >= L.x && py <= L.y) {
-            float sy = py - L.z;                                  // откуда брать текст
-            if (sy < L.x || sy > L.y) return vec4(0.);            // за окном строки — пусто
-            return texture(uText, vec2(p.x, 1. - sy / 794.));
-          }
-        }
-        return texture(uText, p);
+        float a = min(texture(uText, p).b + lineAt(0, p, py) + lineAt(1, p, py), 1.);
+        return vec4(uInk * a, a);
       }
       ${NOISE}
 
@@ -1018,7 +1023,7 @@ html.lenis body {
     };
 
     /* ---------- снимок вёрстки в текстуру (по координатам DOM) ---------- */
-    let titleLines = [];
+    let titleLines = [], inkRGB = null;
     const drawScene = async () => {
       const shapeImg = hero.querySelector('.shape');
       await Promise.all([
@@ -1085,8 +1090,28 @@ html.lenis body {
             ctx.fillText(upper ? node.textContent.toUpperCase() : node.textContent, r.x, base(r, m));
           });
         };
-        drawText(hero.querySelector('.title'));
-        drawText(hero.querySelector('.subtitle'), true);
+        // строки заголовка — по каналам: R — первая, G — вторая, B — подзаголовок (смешение 'lighter' их складывает)
+        ctx.globalCompositeOperation = 'lighter';
+        const tEl = hero.querySelector('.title');
+        const ys = [...new Set([...tEl.querySelectorAll('.rv-word')].map((w) => Math.round(rel2(w.getBoundingClientRect()).y)))].sort((a, b) => a - b);
+        setFont(tEl);
+        tEl.querySelectorAll('.rv-word').forEach((w) => {
+          const { m } = setFont(tEl);
+          const r = rel2(w.getBoundingClientRect());
+          const li = ys.indexOf(Math.round(r.y));
+          ctx.fillStyle = li === 0 ? '#ff0000' : li === 1 ? '#00ff00' : '#0000ff';
+          ctx.fillText(w.textContent, r.x, base(r, m));
+        });
+        const sEl = hero.querySelector('.subtitle');
+        setFont(sEl);
+        const sm = setFont(sEl).m;
+        sEl.childNodes.forEach((node) => {
+          if (node.nodeType !== 3 || !node.textContent.trim()) return;
+          const range = document.createRange(); range.selectNodeContents(node);
+          const r = rel2(range.getBoundingClientRect());
+          ctx.fillStyle = '#0000ff';
+          ctx.fillText(node.textContent.toUpperCase(), r.x, base(r, sm));
+        });
       }));
       paintText();
       // строки заголовка: окна и слова — для сдвига в шейдере
@@ -1095,14 +1120,11 @@ html.lenis body {
       hero.querySelectorAll('.title .rv-word').forEach((w) => {
         const r = rel(w.getBoundingClientRect());
         const key = Math.round(r.y);
-        if (!lineMap.has(key)) lineMap.set(key, { y: r.y, top: r.y - .15 * fsT, bot: r.y + r.h + .28 * fsT, h: r.h, ch: w.firstElementChild });
+        if (!lineMap.has(key)) lineMap.set(key, { y: r.y, top: r.y - .25 * fsT, bot: r.y + r.h + .4 * fsT, h: r.h, ch: w.firstElementChild });
       });
       titleLines = [...lineMap.values()].sort((a, b) => a.y - b.y).slice(0, 2);
       // окна соседних строк не перекрываются: граница — по краю строки (иначе в окно попадают буквы соседней)
-      for (let i = 0; i + 1 < titleLines.length; i++) {
-        const edge = titleLines[i].y + titleLines[i].h;
-        titleLines[i].bot = Math.min(titleLines[i].bot, edge); titleLines[i + 1].top = Math.max(titleLines[i + 1].top, edge);
-      }
+      // (окна могут перекрываться — строки лежат в разных каналах текстуры)
 
       // 3. Хромовая фигура — из силуэта PNG строится поле расстояний до края;
       //    по нему шейдер восстанавливает рельеф и освещает фигуру
@@ -1225,6 +1247,8 @@ html.lenis body {
         lv.set([l.top, l.bot, (yp / 100) * l.h, 0], i * 4);
       });
       gl.uniform4fv(ru['uLine[0]'] || ru.uLine, lv);
+      if (!inkRGB) inkRGB = (getComputedStyle(hero).color.match(/[\d.]+/g) || [32, 32, 32]).slice(0, 3).map((v) => v / 255);
+      gl.uniform3f(ru.uInk, inkRGB[0], inkRGB[1], inkRGB[2]);
       gl.uniform1i(ru.uDist, 3);
       gl.uniform1f(ru.uAngle, SETTINGS.spin ? (now / 1000) * Math.PI * 2 / SETTINGS.spin : 0);
       gl.uniform1f(ru.uGrain, SETTINGS.grain);
