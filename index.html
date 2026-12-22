@@ -13,7 +13,8 @@
       window.__k = k; d.style.setProperty('--k', k);
     };
     fit(); addEventListener('resize', fit);
-    document.addEventListener('DOMContentLoaded', fit);
+    // тяжёлые расчёты нижних секций ждут, пока первый экран отыграет появление (иначе заголовок дёргается)
+    window.__heroSettled = new Promise(function (r) { window.__settle = r; setTimeout(r, 4000); });
   })();
 </script>
 <title>Splav — вместе прочнее</title>
@@ -47,7 +48,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  html { overflow-x: hidden; }
+  html { overflow-x: hidden; scrollbar-gutter: stable; }
   body { zoom: var(--k, 1); }
   @media (max-width: 863px) { html { overflow-x: auto; } }
   .hero, .media-section, .about, .who, .app-preview, .features, .faq, .signup, .footer { margin: 0 auto; }
@@ -96,6 +97,7 @@
   .shape { position: absolute; left: 968.5px; top: 91px; width: 275px; height: 286px; /* ×1.1 — в размер сферы и атома */ pointer-events: none;
            visibility: hidden; }   /* фигуру рисует WebGL; картинка — только запасной вариант */
   .hero.no-gl .shape { visibility: visible; }
+  .hero:not(.no-gl) .title { visibility: hidden; }   /* заголовок рисует WebGL; DOM — только для разметки и запасного варианта */
 
   /* Меню закреплено (position: fixed) и размывает всё, что под ним */
   .nav { position: fixed; z-index: 10; top: 48px; left: 50%; margin-left: -236.5px; width: 473px; height: 70px; }
@@ -777,7 +779,7 @@ html.lenis body {
     const hero = document.querySelector('.hero');
     const canvas = hero.querySelector('.trail');
     // запасная картинка фигуры показывается, только если WebGL недоступен
-    const fallback = () => hero.classList.add('no-gl');
+    const fallback = () => { hero.classList.add('no-gl'); window.__settle && window.__settle(); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fallback();
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, antialias: false });
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) return fallback();
@@ -1262,7 +1264,7 @@ html.lenis body {
       gl.uniform1f(ru.uChroma, SETTINGS.chroma);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      if (!started) { started = true; canvas.classList.add('ready'); }
+      if (!started) { started = true; canvas.classList.add('ready'); setTimeout(() => window.__settle && window.__settle(), 1400); }
       requestAnimationFrame(frame);
     };
 
@@ -1745,7 +1747,7 @@ html.lenis body {
     const whenNear = (el, fn) => {
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return; io.disconnect();
-        (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(fn, { timeout: 500 });
+        (window.__heroSettled || Promise.resolve()).then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(fn, { timeout: 500 }));
       }, { rootMargin: '800px 0px' });
       io.observe(el);
     };
@@ -2033,8 +2035,8 @@ html.lenis body {
     if (C) {
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return; io.disconnect();
-        (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(() =>
-          prepare().then(() => { ready = true; root.classList.add('is-gl'); }).catch((e) => console.warn(e)), { timeout: 500 });
+        (window.__heroSettled || Promise.resolve()).then(() => (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(() =>
+          prepare().then(() => { ready = true; root.classList.add('is-gl'); }).catch((e) => console.warn(e)), { timeout: 500 }));
       }, { rootMargin: '800px 0px' });
       io.observe(root);
     }
