@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1440">
+<script>
+  /* Резиновая вёрстка: макет 1440 px масштабируется под ширину окна целиком (zoom на body).
+     Все размеры внутри остаются «дизайнерскими» — пропорции и сетка как в Figma. */
+  (function () {
+    var d = document.documentElement;
+    var fit = function () {
+      var k = Math.max(0.6, d.clientWidth / 1440);
+      window.__k = k; d.style.setProperty('--k', k);
+    };
+    fit(); addEventListener('resize', fit);
+    document.addEventListener('DOMContentLoaded', fit);
+  })();
+</script>
 <title>Splav — вместе прочнее</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27%23ff3c00%27/%3E%3C/svg%3E">   <!-- favicon: оранжевый кружок, ~70% от поля -->
 <style>
@@ -34,7 +47,9 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  body { overflow-x: auto; }
+  html { overflow-x: hidden; }
+  body { zoom: var(--k, 1); }
+  @media (max-width: 863px) { html { overflow-x: auto; } }
   .hero, .media-section, .about, .who, .app-preview, .features, .faq, .signup, .footer { margin: 0 auto; }
 
   .hero { position: relative; width: 1440px; height: 794px;
@@ -642,7 +657,7 @@ html.lenis body {
 <script>
   /* Плавная прокрутка всей страницы; ссылки-якоря тоже едут плавно */
   // переход по якорям — чуть мягче обычной прокрутки: 1.1 с, плавное торможение в конце
-  const ANCHOR = { offset: -130, duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) };
+  const ANCHOR = { get offset() { return -130 * (window.__k || 1); }, duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) };
   const lenis = new Lenis({ autoRaf: true, lerp: 0.2, anchors: ANCHOR });
 </script>
 <script>
@@ -987,7 +1002,7 @@ html.lenis body {
       return out;
     };
     const setupBuffers = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min((window.devicePixelRatio || 1) * (window.__k || 1), 2.5);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       simW = Math.round(W * SIM_SCALE); simH = Math.round(H * SIM_SCALE);
       sim = [0, 1].map(() => {
@@ -1010,8 +1025,8 @@ html.lenis body {
         document.fonts.ready,
         shapeImg.decode ? shapeImg.decode().catch(() => {}) : null,
       ]);
-      const hr = hero.getBoundingClientRect();
-      const rel = (r) => ({ x: r.left - hr.left, y: r.top - hr.top, w: r.width, h: r.height });
+      const hr = hero.getBoundingClientRect(), zk = hr.width / W;     // zk — масштаб страницы
+      const rel = (r) => ({ x: (r.left - hr.left) / zk, y: (r.top - hr.top) / zk, w: r.width / zk, h: r.height / zk });
       const layer = (paint) => {
         const c = document.createElement('canvas');
         c.width = canvas.width; c.height = canvas.height;
@@ -1045,7 +1060,8 @@ html.lenis body {
       //    перерисовывается каждый кадр — каждая буква в своей позиции и в окне своего слова.
       const paintText = () => upload(layers.text, layer((ctx) => {
         const hr2 = hero.getBoundingClientRect();
-        const rel2 = (r) => ({ x: r.left - hr2.left, y: r.top - hr2.top, w: r.width, h: r.height });
+        const k2 = hr2.width / W;
+        const rel2 = (r) => ({ x: (r.left - hr2.left) / k2, y: (r.top - hr2.top) / k2, w: r.width / k2, h: r.height / k2 });
         const setFont = (el) => {
           const cs = getComputedStyle(el);
           ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -1115,7 +1131,7 @@ html.lenis body {
         inside.set(sym);
       }
       const din = edt(inside, iw, ih, 1), dout = edt(inside, iw, ih, 0);
-      const pxPerCss = iw0 / shapeImg.getBoundingClientRect().width;
+      const pxPerCss = iw0 / (shapeImg.getBoundingClientRect().width / (hero.getBoundingClientRect().width / W));
       const sdf = new Float32Array(iw * ih);
       for (let i = 0; i < iw * ih; i++) {
         sdf[i] = (inside[i] ? Math.sqrt(din[i]) - .5 : -(Math.sqrt(dout[i]) - .5)) / pxPerCss;
@@ -1537,7 +1553,7 @@ html.lenis body {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         return t;
       };
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min((window.devicePixelRatio || 1) * (window.__k || 1), 2.5);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       const sw = Math.round(W * SIM_SCALE), sh = Math.round(H * SIM_SCALE);
       const bufs = [0, 1].map(() => {
@@ -1606,12 +1622,12 @@ html.lenis body {
       // фон + сетка
       const c = document.createElement('canvas'); c.width = A.canvas.width; c.height = A.canvas.height;
       const ctx = c.getContext('2d'); ctx.scale(A.dpr, A.dpr);
-      const rr = root.getBoundingClientRect();
+      const rr = root.getBoundingClientRect(), zk = rr.width / W;
       ctx.fillStyle = getComputedStyle(root).backgroundColor; ctx.fillRect(0, 0, W, H);
       root.querySelectorAll('.grid i').forEach((el) => {
         const r = el.getBoundingClientRect();
         ctx.fillStyle = getComputedStyle(el).backgroundColor;
-        ctx.fillRect(r.left - rr.left, r.top - rr.top, r.width, r.height);
+        ctx.fillRect((r.left - rr.left) / zk, (r.top - rr.top) / zk, r.width / zk, r.height / zk);
       });
       bgTex = A.tex();
       A.gl.pixelStorei(A.gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -1857,7 +1873,7 @@ html.lenis body {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         return t;
       };
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min((window.devicePixelRatio || 1) * (window.__k || 1), 2.5);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       const sw = Math.round(W * SIM_SCALE), sh = Math.round(H * SIM_SCALE);
       const bufs = [0, 1].map(() => {
@@ -2101,7 +2117,7 @@ html.lenis body {
 
     const W = 1440, H = 1600;                       // запас по высоте; лишнее обрезает секция
     let sw = 1, sh = 1, bufs = [], cur = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min((window.devicePixelRatio || 1) * (window.__k || 1), 2.5);
     const setup = () => {                       // размер canvas и буферов следа — под текущую высоту секции
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       sw = Math.max(1, Math.round(W * SIM_SCALE)); sh = Math.max(1, Math.round(H * SIM_SCALE));
