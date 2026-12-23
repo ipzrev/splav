@@ -407,6 +407,14 @@ html.lenis body {
 }
 
 
+
+  /* видео: вертикальный ролик по центру, по бокам — он же, размытый */
+  .media video { position: absolute; inset: 0; }
+  .media-bg { object-fit: cover; filter: blur(48px) saturate(1.1) brightness(.75); transform: scale(1.25); }
+  .media-main { object-fit: contain; }
+  html.m .media-bg { display: none; }
+  html.m .media-main { object-fit: cover; }
+  @media (prefers-reduced-motion: reduce) { .media-bg { display: none; } }
   /* ═════════ Мобильная версия (< 900 px) ═════════
      Сетка: 4 колонки, поля 16, межколонник 16. Отступы — шаг 8: 8 · 16 · 24 · 32 · 48 · 64.
      Ритм секции: 48 сверху → подпись 16 → линия → 32 → контент → 64 снизу.
@@ -563,7 +571,10 @@ html.lenis body {
 
 <section class="media-section" aria-label="Совместные тренировки">
   <div class="media">
-    <!-- Заглушка под видео: заменить на <video autoplay muted loop playsinline> с object-fit: cover -->
+    <!-- фон на десктопе: то же видео, размытое; на телефоне не грузится -->
+    <video class="media-bg" muted loop playsinline autoplay aria-hidden="true" tabindex="-1"></video>
+    <script>if (!window.__m) document.currentScript.previousElementSibling.src = 'assets/splav_video.mp4';</script>
+    <video class="media-main" src="assets/splav_video.mp4" poster="assets/splav_poster.jpg" muted loop playsinline autoplay preload="auto" aria-label="Совместная тренировка на стадионе"></video>
   </div>
 </section>
 
