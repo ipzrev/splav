@@ -4,8 +4,7 @@ import numpy as np
 from PIL import Image
 from playwright.async_api import async_playwright
 
-import os
-ROOT = os.path.dirname(os.path.abspath(__file__)) + "/"
+ROOT = "/home/claude/splav/"
 F = ROOT + "node_modules/@fontsource/"
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
@@ -24,6 +23,8 @@ def build(params, out):
         "WHO1": b64(ROOT + "assets/who1.jpg"),
         "ATOM": b64(ROOT + "assets/atom.png"),
         "AVATAR": b64(ROOT + "assets/avatar.jpg"),
+        "CARD1": b64(ROOT + "assets/card1.jpg"),
+        "CARD3": b64(ROOT + "assets/card3.jpg"),
         "GLOBE": b64(ROOT + "assets/globe.png"),
         "LENIS_VER": "1.3.32",
         "LENIS_CSS": open(ROOT + "node_modules/lenis/dist/lenis.css").read(),
