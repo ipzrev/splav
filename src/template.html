@@ -2,15 +2,22 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1440">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   /* Резиновая вёрстка: макет 1440 px масштабируется под ширину окна целиком (zoom на body).
      Все размеры внутри остаются «дизайнерскими» — пропорции и сетка как в Figma. */
   (function () {
     var d = document.documentElement;
+    /* Мобильная версия — ниже 900 px: своя вёрстка на 4 колонки, без масштабирования */
+    var BP = 900, wasM = null;
     var fit = function () {
-      var k = Math.max(0.6, d.clientWidth / 1440);
+      var w = d.clientWidth, m = w < BP;
+      if (wasM !== null && m !== wasM) { location.reload(); return; }   // перешли через брейкпоинт — пересобираем страницу
+      wasM = m; window.__m = m; d.classList.toggle('m', m);
+      var k = m ? 1 : Math.max(0.6, w / 1440);
       window.__k = k; d.style.setProperty('--k', k);
+      d.style.setProperty('--ns', Math.min(1, (w - 32) / 473));        // меню: пилюля 473 px ужимается под ширину экрана
+      d.style.setProperty('--apk', w / 466);                            // витрина: окно 466 px макета вокруг телефона
     };
     fit(); addEventListener('resize', fit);
     // тяжёлые расчёты нижних секций ждут, пока первый экран отыграет появление (иначе заголовок дёргается)
@@ -372,6 +379,123 @@
 
   /* Lenis — плавная прокрутка (lenis.css {{LENIS_VER}}) */
 {{LENIS_CSS}}
+
+  /* ═════════ Мобильная версия (< 900 px) ═════════
+     Сетка: 4 колонки, поля 16, межколонник 16. Отступы — шаг 8: 8 · 16 · 24 · 32 · 48 · 64.
+     Ритм секции: 48 сверху → подпись 16 → линия → 32 → контент → 64 снизу.
+     Шрифты: H1 12.8vw (48 на 375) · крупный текст 26/31 · заголовки строк 28 · текст 20/24 · подписи 16 caps.
+     Касания: кнопки и поля 56 px (≥ 48 по гайдам), нижние элементы учитывают safe-area. */
+  .features-hint { display: none; }
+  html.m .flip:not(.is-flipped):hover .flip-inner, html.m .flip:not(.is-flipped):focus-visible .flip-inner { transform: none; }
+  html.m { --mx: 16px; --sb: env(safe-area-inset-bottom, 0px);
+           --mgrid: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 25% 100%,
+                    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 100% 25vw; }
+  html.m body { zoom: 1; }
+  html.m .hero, html.m .media-section, html.m .about, html.m .who, html.m .app-preview, html.m .features,
+  html.m .faq, html.m .signup, html.m .footer { width: 100%; height: auto; }
+  html.m .cond { line-height: 1; }
+
+  /* первый экран: всё прижато к низу, фигура — справа сверху */
+  html.m .hero { height: 100svh; min-height: 600px; max-height: 860px; display: flex; flex-direction: column; justify-content: flex-end;
+                 padding: 0 var(--mx) calc(16px + var(--sb)); overflow: hidden; }
+  html.m .hero .grid { background: var(--mgrid); }
+  html.m .grid i, html.m .trail { display: none; }
+  html.m .title { position: relative; left: auto; top: auto; width: auto; font-size: 12.8vw; line-height: 1; letter-spacing: -.01em; text-align: left; visibility: visible; white-space: normal; }
+  html.m .subtitle { position: relative; left: auto; top: auto; transform: none; margin-top: 16px; font-size: 20px; letter-spacing: -.6px; white-space: normal; }
+  html.m .cta { position: relative; left: auto; top: auto; width: 100%; height: 56px; margin-top: 32px; font-size: 20px; letter-spacing: -.7px; }
+  html.m .shape { visibility: visible; left: auto; right: -6vw; top: calc(96px + env(safe-area-inset-top, 0px)); width: 58vw; height: auto; will-change: transform; }
+  html.m .nav { top: calc(16px + env(safe-area-inset-top, 0px)); transform: scale(var(--ns)); transform-origin: 50% 0;
+             transition: transform var(--m3-medium4) var(--m3-emph); }
+  html.m .nav.is-hidden { transform: translateY(calc(-100% - 40px)) scale(var(--ns)); }   /* прячется при прокрутке вниз, возвращается при прокрутке вверх */
+
+  /* видео: 4:5, поля 16 */
+  html.m .media-section { padding: 0 var(--mx); }
+  html.m .media { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 16px; }
+
+  /* текстовые секции */
+  html.m .about { padding: 48px var(--mx) 64px; }
+  html.m .about-label, html.m .faq-title, html.m .signup-title { position: static; width: auto; font-size: 16px; letter-spacing: -.5px; text-align: left; transform: none; }
+  html.m .about-rule, html.m .signup-rule { position: static; width: 100%; margin: 16px 0 32px; }
+  html.m .about-text { position: static; width: auto; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; text-align: left; transform: none; }
+
+  /* витрина: кадр 466 px макета вокруг телефона, масштаб под ширину экрана */
+  html.m .ap-wrap { position: relative; height: calc(698px * var(--apk)); overflow: hidden; background: var(--bg) var(--mgrid); }
+  html.m .app-preview { position: absolute; left: 0; top: 0; width: 1440px; height: 794px; background: transparent;
+                        transform-origin: 0 0; transform: scale(var(--apk)) translate(-487px, -96px); }
+  html.m .app-preview .grid { display: none; }
+  html.m .ap-globe { z-index: 3; left: 452px; top: 300px; width: 190px; height: auto; }
+  html.m .ap-bubble--1 { left: 623px; top: 612px; }
+  html.m .ap-bubble--2 { left: auto; right: 507px; top: 690px; }
+
+  /* «Кому подойдёт»: номер и заголовок в строку, фото на всю ширину */
+  html.m .who-head { height: auto; padding: 48px var(--mx) 0; }
+  html.m .who-head .about-rule { margin-bottom: 0; }
+  html.m .who-row { height: auto; display: grid; grid-template-columns: auto 1fr; align-items: baseline; row-gap: 24px;
+                    padding: 24px var(--mx) 32px; }
+  html.m .who-num, html.m .who-title, html.m .who-media { position: static; }
+  html.m .who-num { font-size: 20px; grid-area: 1 / 1; }
+  html.m .who-title { grid-area: 1 / 2; }
+  html.m .who-title { font-size: 28px; text-align: right; }
+  html.m .who-media { grid-area: 2 / 1 / 3 / 3; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 16px;
+                      clip-path: inset(100% 0 0 0 round 16px); transition: clip-path var(--m3-long2) var(--m3-emph-in); }
+  html.m .who-row.is-shown .who-media { clip-path: inset(0 0 0 0 round 16px); }
+  html.m .who-row.is-active .who-title { color: #202020; }
+
+  /* карточки: горизонтальная лента с доводкой, переворот по тапу */
+  html.m .features { gap: 16px; padding: 0 var(--mx) 16px; overflow-x: auto; overscroll-behavior-x: contain;
+                     scroll-snap-type: x mandatory; scroll-padding: 0 var(--mx); scrollbar-width: none; }
+  html.m .features::-webkit-scrollbar { display: none; }
+  html.m .features::after { content: ""; flex: none; width: 1px; }
+  html.m .flip { width: min(78vw, 340px); height: auto; aspect-ratio: 416 / 500; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+  html.m .flip-face { border-radius: 16px; }
+  html.m .flip-icon { left: 24px; top: 24px; width: 48px; height: 48px; }
+  html.m .flip-num { right: 24px; top: 24px; font-size: 24px; }
+  html.m .flip-text { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; font-size: 22px; line-height: 26px; }
+  html.m .flip-rule { left: 24px; right: 24px; top: auto; bottom: calc(24px + 78px + 16px); width: auto; }
+  html.m .features-hint { display: block; margin: 0; padding: 8px var(--mx) 48px; background: #fff; font-size: 16px; color: rgba(32, 32, 32, .5); }
+
+  /* FAQ */
+  html.m .faq { padding: 48px var(--mx) 64px; }
+  html.m .faq::before { background: var(--mgrid); }
+  html.m .faq-title { margin-bottom: 32px; }
+  html.m .faq-list { width: auto; margin: 0; gap: 8px; }
+  html.m .faq-q { height: auto; min-height: 56px; padding: 16px; gap: 16px; font-size: 20px; letter-spacing: -.7px; white-space: normal; line-height: 1.1; }
+  html.m .faq-a hr { margin: 0 16px; }
+  html.m .faq-a p { padding: 16px; font-size: 18px; line-height: 1.25; }
+  html.m .faq-atom-wrap { width: 160px; height: auto; margin-top: 48px; }
+  html.m .faq-atom { width: 100%; height: auto; will-change: transform; }
+
+  /* форма */
+  html.m .signup { padding: 48px var(--mx) 64px; }
+  html.m .signup-form, html.m .signup-consent, html.m .signup-submit { position: static; width: 100%; }
+  html.m .signup-form { gap: 8px; }
+  html.m .signup-field { height: 56px; line-height: 56px; padding: 0 16px; font-size: 20px; }
+  html.m .signup-consent { margin-top: 16px; gap: 12px; }
+  html.m .signup-consent-text { width: auto; font-size: 16px; line-height: 1.25; white-space: normal; transform: none; }
+  html.m .signup-submit { height: 56px; margin-top: 32px; font-size: 20px; letter-spacing: -.7px; }
+
+  /* подвал: две колонки ссылок */
+  html.m .footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; padding: 48px var(--mx) calc(32px + var(--sb)); }
+  html.m .footer-title, html.m .footer-rule, html.m .footer-col, html.m .footer-copy { position: static; }
+  html.m .footer-title, html.m .footer-rule, html.m .footer-copy, html.m .footer-col { grid-column: 1 / -1; }
+  html.m .footer-col--contact { margin-top: 32px; }
+  html.m .footer-title { font-size: 32px; line-height: 1.1; white-space: normal; }
+  html.m .footer-rule { width: 100%; margin: 32px 0; }
+  html.m .footer-col h3 { font-size: 16px; }
+  html.m .footer-col ul { margin-top: 16px; gap: 12px; }
+  html.m .footer-col a { font-size: 20px; white-space: normal; }
+  html.m .footer-copy { margin-top: 64px; font-size: 16px; }
+
+  /* cookies и уведомление — плашки у низа экрана во всю ширину */
+  html.m .cookie { left: 8px; right: 8px; bottom: calc(8px + var(--sb)); width: auto; height: auto; padding: 16px; }
+  html.m .cookie-title, html.m .cookie-rule, html.m .cookie-text, html.m .cookie-actions { position: static; width: auto; }
+  html.m .cookie-rule { margin: 12px 0; }
+  html.m .cookie-text { font-size: 16px; line-height: 1.25; white-space: normal; }
+  html.m .cookie-text br, html.m .faq-a p br { display: none; }
+  html.m .cookie-actions { margin-top: 16px; }
+  html.m .cookie-btn { flex: 1; width: auto; height: 48px; }
+  html.m .signup-toast { min-width: 0; width: calc(100% - 32px); height: auto; min-height: 56px; padding: 16px; bottom: calc(16px + var(--sb));
+                         white-space: normal; text-align: center; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -398,7 +522,7 @@
   <button class="cta cond roll" type="button" aria-label="Узнать о запуске первым">{{ROLL:Узнать о запуске первым}}</button>
 
   <!-- shape 8: 250×260 (картинка 2×), зерно «запечено» в PNG -->
-  <img class="shape" src="data:image/png;base64,{{SHAPE}}" width="275" height="286" alt="">
+  <picture><source media="(max-width: 899px)" srcset="assets/m/clover.png"><img class="shape" src="data:image/png;base64,{{SHAPE}}" width="275" height="286" alt=""></picture>
 
   <canvas class="trail" aria-hidden="true"></canvas>
 
@@ -422,6 +546,7 @@
   <p class="about-text">Splav — приложение для совместных тренировок. Вместе прочнее, как металлы в&nbsp;сплаве.</p>
 </section>
 
+<div class="ap-wrap">
 <section class="app-preview" aria-label="Как выглядит приложение">
   <div class="grid" aria-hidden="true">
     <i class="v edge" style="left:0"></i>
@@ -440,7 +565,7 @@
     <i class="h" style="top:635px"></i>
   </div>
   <canvas class="ap-canvas ap-canvas--bg" aria-hidden="true"></canvas>
-  <img class="ap-globe" src="data:image/png;base64,{{GLOBE}}" width="260" height="262" alt="" aria-hidden="true">
+  <picture><source media="(max-width: 899px)" srcset="assets/m/globe.png"><img class="ap-globe" src="data:image/png;base64,{{GLOBE}}" width="260" height="262" alt="" aria-hidden="true"></picture>
   <div class="ap-phone" aria-hidden="true"></div>
   <div class="ap-screen" role="img" aria-label="Экран профиля в приложении «Splav»: Андрей Иванов, профиль подтверждён, готовится к первому полумарафону">
     <svg class="ap-status" width="402" height="62" aria-hidden="true" focusable="false" viewBox="0 0 402 62" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -467,6 +592,7 @@
   <div class="ap-bubble ap-bubble--1 cond"><span>Находите компанию рядом</span></div>
   <div class="ap-bubble ap-bubble--2 cond"><span>+4 заявки</span></div>
 </section>
+</div>
 
 <section class="who" id="who" aria-labelledby="who-title">
   <div class="who-head">
@@ -506,7 +632,7 @@
         <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M54.9335 84.8C56.9335 83.2445 58.5006 81.3556 59.6348 79.1334C60.7691 76.9112 61.3353 74.5334 61.3335 72C61.3317 69.4667 60.7646 67.0889 59.6322 64.8667C58.4997 62.6445 56.9335 60.7556 54.9335 59.2C53.5557 61.0667 52.5006 63.0889 51.7682 65.2667C51.0357 67.4445 50.6686 69.6889 50.6668 72C50.6651 74.3112 51.0322 76.5556 51.7682 78.7334C52.5042 80.9112 53.5593 82.9334 54.9335 84.8ZM79.1015 92.168C81.3895 91.3894 83.4668 90.2223 85.3335 88.6667C82.8002 86.6223 80.8339 84.1449 79.4348 81.2347C78.0357 78.3245 77.3353 75.2463 77.3335 72C77.3317 68.7538 78.0322 65.6756 79.4348 62.7654C80.8375 59.8552 82.8037 57.3778 85.3335 55.3334C83.4668 53.7778 81.3895 52.6116 79.1015 51.8347C76.8135 51.0578 74.4464 50.6685 72.0002 50.6667C69.5539 50.6649 67.1877 51.0543 64.9015 51.8347C62.6153 52.6152 60.5371 53.7814 58.6668 55.3334C61.2002 57.3778 63.1673 59.856 64.5682 62.768C65.9691 65.68 66.6686 68.7574 66.6668 72C66.6651 75.2427 65.9646 78.3209 64.5655 81.2347C63.1664 84.1485 61.2002 86.6258 58.6668 88.6667C60.5335 90.2223 62.6117 91.3894 64.9015 92.168C67.1913 92.9467 69.5575 93.3352 72.0002 93.3334C74.4428 93.3316 76.8099 92.9432 79.1015 92.168ZM89.0668 84.8C90.4446 82.9334 91.5006 80.9112 92.2348 78.7334C92.9691 76.5556 93.3353 74.3112 93.3335 72C93.3317 69.6889 92.9646 67.4445 92.2322 65.2667C91.4997 63.0889 90.4446 61.0667 89.0668 59.2C87.0668 60.7556 85.4997 62.6445 84.3655 64.8667C83.2313 67.0889 82.6651 69.4667 82.6668 72C82.6686 74.5334 83.2357 76.9112 84.3682 79.1334C85.5006 81.3556 87.0668 83.2445 89.0668 84.8ZM61.6002 96.568C58.3557 95.1672 55.5335 93.2667 53.1335 90.8667C50.7335 88.4667 48.8339 85.6445 47.4348 82.4C46.0357 79.1556 45.3353 75.6889 45.3335 72C45.3317 68.3112 46.0322 64.8445 47.4348 61.6C48.8375 58.3556 50.7371 55.5334 53.1335 53.1334C55.5299 50.7334 58.3522 48.8338 61.6002 47.4347C64.8482 46.0356 68.3148 45.3352 72.0002 45.3334C75.6855 45.3316 79.1522 46.032 82.4002 47.4347C85.6482 48.8374 88.4704 50.7369 90.8668 53.1334C93.2633 55.5298 95.1637 58.352 96.5682 61.6C97.9726 64.848 98.6722 68.3147 98.6668 72C98.6615 75.6854 97.9611 79.152 96.5655 82.4C95.1699 85.648 93.2704 88.4703 90.8668 90.8667C88.4633 93.2632 85.6411 95.1636 82.4002 96.568C79.1593 97.9725 75.6926 98.672 72.0002 98.6667C68.3077 98.6614 64.8411 97.9636 61.6002 96.568Z" fill="#fff" fill-opacity=".8"/></svg>
         <span class="flip-num cond">1</span>
         <div class="flip-rule" aria-hidden="true"></div>
-        <p class="flip-text cond">Время и место за пару<br>касаний. Splav<br>напомнит.</p>
+        <p class="flip-text cond">Время и место за пару <br>касаний. Splav <br>напомнит.</p>
       </div>
     </div>
   </div>
@@ -517,7 +643,7 @@
         <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M77.3335 88C81.7779 88 85.5557 86.4444 88.6668 83.3333C91.7779 80.2222 93.3335 76.4444 93.3335 72C93.3335 67.5111 91.6997 63.7226 88.4322 60.6346C85.1646 57.5466 81.2428 56.0017 76.6668 56C74.5335 56 72.4668 56.2444 70.4668 56.7333C68.4668 57.2222 66.5335 57.9555 64.6668 58.9333L71.3335 61.6C73.1557 62.3555 74.6117 63.5226 75.7015 65.1013C76.7913 66.68 77.3353 68.4462 77.3335 70.4C77.3335 73.0666 76.4117 75.3333 74.5682 77.2C72.7246 79.0666 70.4908 80 67.8668 80H50.8002C50.7113 81.0666 50.6668 82.2782 50.6668 83.6346V88H77.3335ZM51.7335 74.6666H67.7335C68.9335 74.6666 69.9451 74.256 70.7682 73.4346C71.5913 72.6133 72.0019 71.6017 72.0002 70.4C72.0002 69.5555 71.7673 68.7893 71.3015 68.1013C70.8357 67.4133 70.1797 66.8906 69.3335 66.5333L59.4668 62.5333C57.6002 64.1777 56.0117 66.0444 54.7015 68.1333C53.3913 70.2222 52.4019 72.4 51.7335 74.6666ZM77.3335 93.3333H45.3335V82C45.3335 77.6444 46.1557 73.5671 47.8002 69.768C49.4446 65.9688 51.6784 62.6568 54.5015 59.832C57.3246 57.0071 60.6464 54.7742 64.4668 53.1333C68.2873 51.4924 72.3539 50.6702 76.6668 50.6666C79.689 50.6666 82.5335 51.2222 85.2002 52.3333C87.8668 53.4444 90.2002 54.9671 92.2002 56.9013C94.2002 58.8355 95.7779 61.0906 96.9335 63.6666C98.0891 66.2426 98.6668 69.0204 98.6668 72C98.6668 74.9333 98.1113 77.7004 97.0002 80.3013C95.889 82.9022 94.3664 85.1688 92.4322 87.1013C90.4979 89.0337 88.2313 90.5555 85.6322 91.6666C83.033 92.7777 80.2668 93.3333 77.3335 93.3333Z" fill="#fff" fill-opacity=".8"/></svg>
         <span class="flip-num cond">2</span>
         <div class="flip-rule" aria-hidden="true"></div>
-        <p class="flip-text cond">Люди рядом, с&nbsp;твоим<br>спортом, уровнем<br>и&nbsp;графиком.</p>
+        <p class="flip-text cond">Люди рядом, с&nbsp;твоим <br>спортом, уровнем <br>и&nbsp;графиком.</p>
       </div>
     </div>
   </div>
@@ -528,11 +654,12 @@
         <svg class="flip-icon" viewBox="40 40 64 64" aria-hidden="true"><path d="M72.0002 98.6667C68.3113 98.6667 64.8446 97.9663 61.6002 96.5654C58.3557 95.1645 55.5335 93.2649 53.1335 90.8667C50.7335 88.4685 48.8339 85.6463 47.4348 82.4C46.0357 79.1538 45.3353 75.6872 45.3335 72C45.3317 68.3129 46.0322 64.8463 47.4348 61.6C48.8375 58.3538 50.7371 55.5316 53.1335 53.1334C55.5299 50.7352 58.3522 48.8356 61.6002 47.4347C64.8482 46.0338 68.3148 45.3334 72.0002 45.3334C75.6855 45.3334 79.1522 46.0338 82.4002 47.4347C85.6482 48.8356 88.4704 50.7352 90.8668 53.1334C93.2633 55.5316 95.1637 58.3538 96.5682 61.6C97.9726 64.8463 98.6722 68.3129 98.6668 72C98.6615 75.6872 97.9611 79.1538 96.5655 82.4C95.1699 85.6463 93.2704 88.4685 90.8668 90.8667C88.4633 93.2649 85.6411 95.1654 82.4002 96.568C79.1593 97.9707 75.6926 98.6703 72.0002 98.6667ZM85.3335 65.3334L88.9335 64.1334L90.0002 60.5334C88.5779 58.4 86.8668 56.5672 84.8668 55.0347C82.8668 53.5023 80.6668 52.3574 78.2668 51.6L74.6668 54.1334V57.8667L85.3335 65.3334ZM58.6668 65.3334L69.3335 57.8667V54.1334L65.7335 51.6C63.3335 52.3556 61.1335 53.4996 59.1335 55.032C57.1335 56.5645 55.4224 58.3983 54.0002 60.5334L55.0668 64.1334L58.6668 65.3334ZM55.8668 85.8667L58.9335 85.6L60.9335 82L57.0668 70.4L53.3335 69.0667L50.6668 71.0667C50.6668 73.9556 51.0668 76.5885 51.8668 78.9654C52.6668 81.3423 54.0002 83.6427 55.8668 85.8667ZM75.4002 93.0667C76.5113 92.8889 77.6002 92.6223 78.6668 92.2667L80.5335 88.2667L78.8002 85.3334H65.2002L63.4668 88.2667L65.3335 92.2667C66.4002 92.6223 67.4891 92.8889 68.6002 93.0667C69.7113 93.2445 70.8446 93.3334 72.0002 93.3334C73.1557 93.3334 74.2891 93.2445 75.4002 93.0667ZM66.0002 80H78.0002L81.7335 69.3334L72.0002 62.5334L62.4002 69.3334L66.0002 80ZM88.1335 85.8667C90.0002 83.6445 91.3335 81.344 92.1335 78.9654C92.9335 76.5867 93.3335 73.9538 93.3335 71.0667L90.6668 69.2L86.9335 70.4L83.0668 82L85.0668 85.6L88.1335 85.8667Z" fill="#fff" fill-opacity=".8"/></svg>
         <span class="flip-num cond">3</span>
         <div class="flip-rule" aria-hidden="true"></div>
-        <p class="flip-text cond">Общий прогресс<br>и&nbsp;цели. Вместе<br>сдаться труднее.</p>
+        <p class="flip-text cond">Общий прогресс <br>и&nbsp;цели. Вместе <br>сдаться труднее.</p>
       </div>
     </div>
   </div>
 </section>
+<p class="features-hint cond" aria-hidden="true">Листайте и нажмите на карточку</p>
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <canvas class="faq-bg" aria-hidden="true"></canvas>
@@ -567,12 +694,12 @@
         <span>Когда выйдет приложение?</span><i class="faq-icon" aria-hidden="true"></i>
       </button>
       <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">
-        <div><hr><p class="cond">Мы запускаемся весной 2027 года. Получите ранний доступ, чтобы<br>попробовать Splav одним из&nbsp;первых.</p></div>
+        <div><hr><p class="cond">Мы запускаемся весной 2027 года. Получите ранний доступ, чтобы <br>попробовать Splav одним из&nbsp;первых.</p></div>
       </div>
     </li>
   </ul>
   <div class="faq-atom-wrap" aria-hidden="true">
-    <img class="faq-atom" src="data:image/png;base64,{{ATOM}}" alt="" width="268" height="303">
+    <picture><source media="(max-width: 899px)" srcset="assets/m/atom.png"><img class="faq-atom" src="data:image/png;base64,{{ATOM}}" alt="" width="268" height="303"></picture>
     <canvas class="faq-canvas"></canvas>
   </div>
 </section>
@@ -619,7 +746,7 @@
 <div class="cookie" role="dialog" aria-live="polite" aria-labelledby="cookie-title" aria-describedby="cookie-text">
   <h2 class="cookie-title cond" id="cookie-title">На сайте собираются файлы cookies</h2>
   <div class="cookie-rule" aria-hidden="true"></div>
-  <p class="cookie-text cond" id="cookie-text">Сайт использует cookies и&nbsp;Яндекс Метрику, чтобы понимать, как посетители<br>пользуются страницей. Продолжая пользоваться сайтом, вы&nbsp;соглашаетесь<br>на&nbsp;обработку этих данных.</p>
+  <p class="cookie-text cond" id="cookie-text">Сайт использует cookies и&nbsp;Яндекс Метрику, чтобы понимать, как посетители <br>пользуются страницей. Продолжая пользоваться сайтом, вы&nbsp;соглашаетесь <br>на&nbsp;обработку этих данных.</p>
   <div class="cookie-actions">
     <button class="cookie-btn cookie-btn--ghost cond roll" type="button" data-consent="declined" aria-label="Отказаться">{{ROLL:Отказаться}}</button>
     <button class="cookie-btn cookie-btn--solid cond roll" type="button" data-consent="accepted" aria-label="Принять">{{ROLL:Принять}}</button>
@@ -731,7 +858,7 @@
     const canvas = hero.querySelector('.trail');
     // запасная картинка фигуры показывается, только если WebGL недоступен
     const fallback = () => { hero.classList.add('no-gl'); window.__settle && window.__settle(); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fallback();
+    if (window.__m || matchMedia('(prefers-reduced-motion: reduce)').matches) return fallback();
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, antialias: false });
     if (!gl || !gl.getExtension('EXT_color_buffer_float')) return fallback();
 
@@ -1275,7 +1402,7 @@
   /* Карточки: на тач-экранах переворот по тапу (на десктопе — по наведению, через CSS) */
   document.querySelectorAll('.flip').forEach((card) => {
     card.addEventListener('click', () => {
-      if (matchMedia('(hover: none)').matches) card.classList.toggle('is-flipped');
+      if (window.__m || matchMedia('(hover: none)').matches) card.classList.toggle('is-flipped');
     });
   });
 </script>
@@ -1370,7 +1497,7 @@
       depth: { globe: { px: 26, k: 3.2 }, bubbles: { px: 15, k: 4.4 }, phone: { px: 7, k: 5.6 } },
     };
     const root = document.querySelector('.app-preview');
-    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || window.__m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const W = 1440, H = 794, ASPECT = W / H, SIM_SCALE = 0.25;
     const globeImg = root.querySelector('.ap-globe');
     const bubbles = [...root.querySelectorAll('.ap-bubble')];
@@ -1725,7 +1852,7 @@
     const root = document.querySelector('.faq');
     const img = root && root.querySelector('.faq-atom');
     const canvas = root && root.querySelector('.faq-canvas');
-    if (!img || !canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!img || !canvas || window.__m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const W = 360, H = 360, ASPECT = 1, SIM_SCALE = 0.3;
     const K = 794 / H;                                  // те же пиксельные размеры следа, что в витрине
     const SHAPE = { w: 268, h: 303, cx: W / 2, cy: H / 2 };   // ×1.11 — в размер сферы и первого шейпа
@@ -2002,7 +2129,7 @@
     const S = { radius: 0.23, strength: 0.6, turbulence: 0.45, bloom: 0.35, tail: 0.5, distortion: 0.3, chroma: 0.004 };
     const root = document.querySelector('.faq');
     const canvas = root && root.querySelector('.faq-bg');
-    if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canvas || window.__m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const SIM_SCALE = 0.25, REF_H = 794;          // размеры следа в пикселях — как на первом экране (высота 794)
     const VS = `#version 300 es
       in vec2 p; out vec2 uv;
@@ -2191,6 +2318,30 @@
       trigger.addEventListener('pointerenter', () => to(MAX, dIn, M3.emph));     // M3 emphasized, long2
       trigger.addEventListener('pointerleave', () => to(1, dOut, M3.emph));       // обратно быстрее, medium2
     };
+    if (window.__m) {
+      const assemble = (box, root = null) => {
+        const img = box.querySelector('img'), cv = box.querySelector('.px-canvas');
+        if (!img || !cv) return;
+        const ctx = cv.getContext('2d'), tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+        const W = cv.width, H = cv.height, st = { p: 28 };
+        const draw = () => {
+          const p = Math.max(1, Math.round(st.p));
+          cv.style.opacity = p > 1 ? 1 : 0; if (p === 1) return;
+          tmp.width = Math.max(1, Math.round(W / p)); tmp.height = Math.max(1, Math.round(H / p));
+          tctx.imageSmoothingEnabled = true; tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+          ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, W, H);
+        };
+        const go = () => { draw(); gsap.to(st, { p: 1, duration: .9, ease: M3.emphIn, overwrite: true, onUpdate: draw }); };
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return; io.disconnect();
+          if (img.complete) go(); else img.addEventListener('load', go, { once: true });
+        }, root ? { threshold: .6 } : { rootMargin: '-30% 0px -30% 0px' });
+        io.observe(box);
+      };
+      document.querySelectorAll('.ap-avatar, .who-media').forEach((b) => assemble(b));
+      document.querySelectorAll('.flip-front').forEach((b) => assemble(b, document.querySelector('.features')));
+      return;
+    }
     document.querySelectorAll('.ap-avatar, .who-media').forEach((box) => pixelHover(box, 24));   // 12 px на экране
     // карточки преимуществ: фото рассыпается на пиксели, пока карточка переворачивается
     document.querySelectorAll('.flip').forEach((card) => { const f = card.querySelector('.flip-front'); if (f) pixelHover(f, 24, card, .25, .7); });   // успевает рассыпаться до поворота на 90°, собирается, пока карточка возвращается
@@ -2216,6 +2367,67 @@
       el.addEventListener('mouseenter', roll);
       el.addEventListener('focus', () => { if (el.matches(':focus-visible')) roll(); });
     });
+  })();
+</script>
+<script>
+  /* Мобильная версия: вместо наведения — анимации от прокрутки и касаний */
+  (() => {
+    if (!window.__m) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // «Кому подойдёт»: строка в середине экрана — активная (заголовок темнеет), фото открывается один раз
+    document.querySelectorAll('.who-row').forEach((row) => {
+      new IntersectionObserver(([e]) => {
+        row.classList.toggle('is-active', e.isIntersecting);
+        if (e.isIntersecting) row.classList.add('is-shown');
+      }, { rootMargin: '-42% 0px -42% 0px' }).observe(row);
+    });
+    // меню: прячется, когда листают вниз, и появляется, как только начинают листать вверх
+    const nav = document.querySelector('.nav');
+    let lastY = scrollY;
+    addEventListener('scroll', () => {
+      const y = scrollY, d = y - lastY;
+      if (Math.abs(d) > 6) { nav.classList.toggle('is-hidden', d > 0 && y > 120); lastY = y; }
+    }, { passive: true });
+    if (reduce || !window.gsap) return;
+    // хромированные фигуры вращаются и смещаются вслед за прокруткой (без WebGL — экономим батарею)
+    const items = [
+      { el: document.querySelector('.hero .shape'), rot: 90, y: -60 },
+      { el: document.querySelector('.ap-globe'), rot: 120, y: -80 },
+      { el: document.querySelector('.faq-atom'), rot: -90, y: -30 },
+    ].filter((i) => i.el);
+    const media = document.querySelector('.media');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = innerHeight;
+      for (const it of items) {
+        const r = it.el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) continue;
+        const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / vh - .5) * 2));   // −1 вверху экрана … 1 внизу
+        it.el.style.transform = `translate3d(0, ${(-p * it.y).toFixed(1)}px, 0) rotate(${(-p * it.rot).toFixed(1)}deg)`;
+      }
+      if (media) {
+        const r = media.getBoundingClientRect();
+        const p = Math.max(0, Math.min(1, 1 - r.top / vh));
+        media.style.transform = `scale(${(.92 + .08 * p).toFixed(4)})`;
+      }
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+    // «пузыри» сообщений выезжают по очереди, когда витрина появилась на экране
+    const bubbles = document.querySelectorAll('.ap-bubble');
+    gsap.set(bubbles, { opacity: 0, y: 24, scale: .9, transformOrigin: '100% 50%' });
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      gsap.to(bubbles, { opacity: 1, y: 0, scale: 1, duration: .6, ease: M3.emphIn, stagger: .35, delay: .2 });
+    }, { rootMargin: '0px 0px -35% 0px' }).observe(document.querySelector('.ap-wrap'));
+    // подсказка: первая карточка один раз «приоткрывается», показывая, что её можно перевернуть
+    const first = document.querySelector('.flip .flip-inner');
+    if (first) new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      first.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-24deg)' }, { transform: 'rotateY(0)' }],
+        { duration: 900, delay: 300, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+    }, { threshold: .7 }).observe(first.parentElement);
   })();
 </script>
 </body>
