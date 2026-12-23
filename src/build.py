@@ -24,6 +24,7 @@ def build(params, out):
         "ATOM": b64(ROOT + "assets/atom.png"),
         "AVATAR": b64(ROOT + "assets/avatar.jpg"),
         "WHO2": b64(ROOT + "assets/who2.jpg"),
+        "WHO3": b64(ROOT + "assets/who3.jpg"),
         "CARD1": b64(ROOT + "assets/card1.jpg"),
         "CARD2": b64(ROOT + "assets/card2.jpg"),
         "CARD3": b64(ROOT + "assets/card3.jpg"),
