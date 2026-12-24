@@ -416,7 +416,7 @@
   html.m .cta { position: relative; left: auto; top: auto; width: 100%; height: 70px; margin-top: 64px; font-size: 22px; letter-spacing: -.7px; }
   html.m .hero picture { order: -1; }
   html.m .chrome-cv { position: absolute; pointer-events: none; }
-  html.m .shape { position: relative; visibility: visible; left: auto; top: auto; display: block; width: 46vw; height: auto; margin: 0 auto; will-change: transform; }
+  html.m .shape { position: relative; visibility: visible; left: auto; top: auto; display: block; width: 44vw; height: auto; margin: 0 auto; will-change: transform; }
   html.m .nav { top: calc(16px + env(safe-area-inset-top, 0px)); transform: scale(var(--ns)); transform-origin: 50% 0;
              transition: transform var(--m3-medium4) var(--m3-emph); }
   html.m .nav.is-hidden { transform: translateY(calc(-100% - 40px)) scale(var(--ns)); }   /* прячется при прокрутке вниз, возвращается при прокрутке вверх */
@@ -437,7 +437,7 @@
                         transform-origin: 0 0; transform: scale(var(--apk)) translate(-470px, 56px); }
   html.m .app-preview .grid { display: none; }
   html.m .app-preview::after { top: -56px; height: 871px; }
-  html.m .ap-globe { z-index: 3; left: 448px; top: -8px; width: 180px; height: auto; transform-origin: 50% 50%; }
+  html.m .ap-globe { z-index: 3; left: 425px; top: -30px; width: calc(44vw / var(--apk)); height: auto; transform-origin: 50% 50%; }
   html.m .ap-bubble--1 { left: 655px; top: -3px; }
   html.m .ap-bubble--2 { left: 655px; right: auto; top: 75px; }
 
@@ -478,7 +478,7 @@
   html.m .faq-q { height: auto; min-height: 66px; padding: 20px 24px; gap: 16px; font-size: 22px; letter-spacing: -.7px; white-space: normal; line-height: 1.1; }
   html.m .faq-a hr { margin: 0 24px; }
   html.m .faq-a p { padding: 16px 24px 20px; font-size: 22px; line-height: 1.5; color: rgba(17, 17, 17, .4); }
-  html.m .faq-atom-wrap { width: 70vw; max-width: 300px; height: auto; margin-top: 64px; }
+  html.m .faq-atom-wrap { width: 44vw; max-width: none; height: auto; margin-top: 64px; }
   html.m .faq-atom { width: 100%; height: auto; will-change: transform; }
 
   /* форма */
@@ -2349,31 +2349,7 @@
       trigger.addEventListener('pointerenter', () => to(MAX, dIn, M3.emph));     // M3 emphasized, long2
       trigger.addEventListener('pointerleave', () => to(1, dOut, M3.emph));       // обратно быстрее, medium2
     };
-    if (window.__m) {
-      const assemble = (box, root = null) => {
-        const img = box.querySelector('img'), cv = box.querySelector('.px-canvas');
-        if (!img || !cv) return;
-        const ctx = cv.getContext('2d'), tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
-        let W = cv.width, H = cv.height; const st = { p: 28 };
-        const draw = () => {
-          const p = Math.max(1, Math.round(st.p));
-          cv.style.opacity = p > 1 ? 1 : 0; if (p === 1) return;
-          [W, H] = fit(box, cv);
-          tmp.width = Math.max(1, Math.round(W / p)); tmp.height = Math.max(1, Math.round(H / p));
-          tctx.imageSmoothingEnabled = true; cover(tctx, img, tmp.width, tmp.height);
-          ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, W, H);
-        };
-        const go = () => { draw(); gsap.to(st, { p: 1, duration: .9, ease: M3.emphIn, overwrite: true, onUpdate: draw }); };
-        const io = new IntersectionObserver(([e]) => {
-          if (!e.isIntersecting) return; io.disconnect();
-          if (img.complete) go(); else img.addEventListener('load', go, { once: true });
-        }, root ? { threshold: .6 } : { rootMargin: '-30% 0px -30% 0px' });
-        io.observe(box);
-      };
-      document.querySelectorAll('.ap-avatar, .who-media').forEach((b) => assemble(b));
-      document.querySelectorAll('.flip-front').forEach((b) => assemble(b, document.querySelector('.features')));
-      return;
-    }
+    if (window.__m) return;   // на телефоне фото показываются как есть, без пиксельного эффекта
     document.querySelectorAll('.ap-avatar, .who-media').forEach((box) => pixelHover(box, 24));   // 12 px на экране
     // карточки преимуществ: фото рассыпается на пиксели, пока карточка переворачивается
     document.querySelectorAll('.flip').forEach((card) => { const f = card.querySelector('.flip-front'); if (f) pixelHover(f, 24, card, .25, .7); });   // успевает рассыпаться до поворота на 90°, собирается, пока карточка возвращается
@@ -2471,13 +2447,6 @@
       if (!e.isIntersecting) return; io.disconnect();
       gsap.to(bubbles, { opacity: 1, scale: 1, duration: .6, ease: M3.emphIn, stagger: .3, delay: .15 });
     }, { rootMargin: '0px 0px -35% 0px' }).observe(document.querySelector('.ap-wrap'));
-    // подсказка: первая карточка один раз «приоткрывается», показывая, что её можно перевернуть
-    const first = document.querySelector('.flip .flip-inner');
-    if (first) new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return; io.disconnect();
-      first.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-24deg)' }, { transform: 'rotateY(0)' }],
-        { duration: 900, delay: 300, easing: 'cubic-bezier(.2, 0, 0, 1)' });
-    }, { threshold: .7 }).observe(first.parentElement);
   })();
 </script>
 </body>
