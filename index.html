@@ -423,22 +423,23 @@ html.lenis body {
   .features-hint { display: none; }
   html.m .flip:not(.is-flipped):hover .flip-inner, html.m .flip:not(.is-flipped):focus-visible .flip-inner { transform: none; }
   html.m { --mx: 16px; --sb: env(safe-area-inset-bottom, 0px);
-           --mgrid: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 25% 100%,
-                    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 100% 25vw; }
+           --mgrid: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 6.25% 100%,
+                    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) 0 0 / 100% 6.25vw; }
   html.m body { zoom: 1; }
   html.m .hero, html.m .media-section, html.m .about, html.m .who, html.m .app-preview, html.m .features,
   html.m .faq, html.m .signup, html.m .footer { width: 100%; height: auto; }
   html.m .cond { line-height: 1; }
 
   /* первый экран: всё прижато к низу, фигура — справа сверху */
-  html.m .hero { height: 100svh; min-height: 600px; max-height: 860px; display: flex; flex-direction: column; justify-content: flex-end;
-                 padding: 0 var(--mx) calc(16px + var(--sb)); overflow: hidden; }
+  html.m .hero { display: flex; flex-direction: column; align-items: stretch;
+                 padding: calc(136px + env(safe-area-inset-top, 0px)) var(--mx) 64px; overflow: hidden; }
   html.m .hero .grid { background: var(--mgrid); }
   html.m .grid i, html.m .trail { display: none; }
-  html.m .title { position: relative; left: auto; top: auto; width: auto; font-size: 12.8vw; line-height: 1; letter-spacing: -.01em; text-align: left; visibility: visible; white-space: normal; }
-  html.m .subtitle { position: relative; left: auto; top: auto; transform: none; margin-top: 16px; font-size: 20px; letter-spacing: -.6px; white-space: normal; }
-  html.m .cta { position: relative; left: auto; top: auto; width: 100%; height: 56px; margin-top: 32px; font-size: 20px; letter-spacing: -.7px; }
-  html.m .shape { visibility: visible; left: auto; right: -6vw; top: calc(96px + env(safe-area-inset-top, 0px)); width: 58vw; height: auto; will-change: transform; }
+  html.m .title { position: relative; left: auto; top: auto; width: auto; margin-top: 40px; font-size: 17vw; line-height: .94; letter-spacing: -.01em; text-align: left; visibility: visible; white-space: normal; }
+  html.m .subtitle { position: relative; left: auto; top: auto; transform: none; margin-top: 64px; font-size: 22px; line-height: 1.5; letter-spacing: -.6px; white-space: normal; text-align: center; }
+  html.m .cta { position: relative; left: auto; top: auto; width: 100%; height: 70px; margin-top: 64px; font-size: 22px; letter-spacing: -.7px; }
+  html.m .hero picture { order: -1; }
+  html.m .shape { position: relative; visibility: visible; left: auto; top: auto; display: block; width: 46vw; height: auto; margin: 0 auto; will-change: transform; }
   html.m .nav { top: calc(16px + env(safe-area-inset-top, 0px)); transform: scale(var(--ns)); transform-origin: 50% 0;
              transition: transform var(--m3-medium4) var(--m3-emph); }
   html.m .nav.is-hidden { transform: translateY(calc(-100% - 40px)) scale(var(--ns)); }   /* прячется при прокрутке вниз, возвращается при прокрутке вверх */
@@ -448,78 +449,79 @@ html.lenis body {
   html.m .media { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 16px; }
 
   /* текстовые секции */
-  html.m .about { padding: 48px var(--mx) 64px; }
-  html.m .about-label, html.m .faq-title, html.m .signup-title { position: static; width: auto; font-size: 16px; letter-spacing: -.5px; text-align: left; transform: none; }
-  html.m .about-rule, html.m .signup-rule { position: static; width: 100%; margin: 16px 0 32px; }
-  html.m .about-text { position: static; width: auto; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; text-align: left; transform: none; }
+  html.m .about { padding: 80px var(--mx) 80px; }
+  html.m .about-label, html.m .faq-title, html.m .signup-title { position: static; width: auto; font-size: 22px; letter-spacing: -.6px; text-align: center; transform: none; }
+  html.m .about-rule, html.m .signup-rule { position: static; width: 100%; margin: 32px 0 48px; }
+  html.m .about-text { position: static; width: auto; padding: 0 16px; font-size: 32px; line-height: 1.34; letter-spacing: -.01em; text-align: center; transform: none; }
 
   /* витрина: кадр 466 px макета вокруг телефона, масштаб под ширину экрана */
-  html.m .ap-wrap { position: relative; height: calc(698px * var(--apk)); overflow: hidden; background: var(--bg) var(--mgrid); }
-  html.m .app-preview { position: absolute; left: 0; top: 0; width: 1440px; height: 794px; background: transparent;
-                        transform-origin: 0 0; transform: scale(var(--apk)) translate(-487px, -96px); }
+  html.m .ap-wrap { position: relative; height: calc(871px * var(--apk)); overflow: hidden; background: var(--bg) var(--mgrid); }
+  html.m .app-preview { position: absolute; left: 0; top: 0; width: 1440px; height: 794px; background: transparent; overflow: visible;
+                        transform-origin: 0 0; transform: scale(var(--apk)) translate(-470px, 56px); }
   html.m .app-preview .grid { display: none; }
-  html.m .ap-globe { z-index: 3; left: 452px; top: 300px; width: 190px; height: auto; }
-  html.m .ap-bubble--1 { left: 623px; top: 612px; }
-  html.m .ap-bubble--2 { left: auto; right: 507px; top: 690px; }
+  html.m .ap-globe { z-index: 3; left: 448px; top: -8px; width: 180px; height: auto; transform-origin: 50% 50%; }
+  html.m .ap-bubble--1 { left: 655px; top: -3px; }
+  html.m .ap-bubble--2 { left: 655px; right: auto; top: 75px; }
 
   /* «Кому подойдёт»: номер и заголовок в строку, фото на всю ширину */
-  html.m .who-head { height: auto; padding: 48px var(--mx) 0; }
+  html.m .who-head { height: auto; padding: 80px var(--mx) 0; }
   html.m .who-head .about-rule { margin-bottom: 0; }
+  html.m .who-list { padding: 0 var(--mx); }
+  html.m .who-row { border-bottom: 1px solid rgba(32, 32, 32, .1); }
   html.m .who-row { height: auto; display: grid; grid-template-columns: auto 1fr; align-items: baseline; row-gap: 24px;
-                    padding: 24px var(--mx) 32px; }
+                    padding: 32px 0; }
   html.m .who-num, html.m .who-title, html.m .who-media { position: static; }
   html.m .who-num { font-size: 20px; grid-area: 1 / 1; }
   html.m .who-title { grid-area: 1 / 2; }
-  html.m .who-title { font-size: 28px; text-align: right; }
-  html.m .who-media { grid-area: 2 / 1 / 3 / 3; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 16px;
-                      clip-path: inset(100% 0 0 0 round 16px); transition: clip-path var(--m3-long2) var(--m3-emph-in); }
-  html.m .who-row.is-shown .who-media { clip-path: inset(0 0 0 0 round 16px); }
-  html.m .who-row.is-active .who-title { color: #202020; }
+  html.m .who-title { font-size: 24px; text-align: right; color: #202020; }
+  html.m .who-media { grid-area: 2 / 1 / 3 / 3; width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 16px; clip-path: none; transition: none; }
+
 
   /* карточки: горизонтальная лента с доводкой, переворот по тапу */
-  html.m .features { gap: 16px; padding: 0 var(--mx) 16px; overflow-x: auto; overscroll-behavior-x: contain;
+  html.m .features { gap: 16px; padding: 0 var(--mx) 80px; overflow-x: auto; overscroll-behavior-x: contain;
                      scroll-snap-type: x mandatory; scroll-padding: 0 var(--mx); scrollbar-width: none; }
   html.m .features::-webkit-scrollbar { display: none; }
   html.m .features::after { content: ""; flex: none; width: 1px; }
-  html.m .flip { width: min(78vw, 340px); height: auto; aspect-ratio: 416 / 500; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+  html.m .flip { width: calc(100vw - 32px); height: auto; aspect-ratio: 69 / 100; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; }
   html.m .flip-face { border-radius: 16px; }
   html.m .flip-icon { left: 24px; top: 24px; width: 48px; height: 48px; }
   html.m .flip-num { right: 24px; top: 24px; font-size: 24px; }
-  html.m .flip-text { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; font-size: 22px; line-height: 26px; }
-  html.m .flip-rule { left: 24px; right: 24px; top: auto; bottom: calc(24px + 78px + 16px); width: auto; }
-  html.m .features-hint { display: block; margin: 0; padding: 8px var(--mx) 48px; background: #fff; font-size: 16px; color: rgba(32, 32, 32, .5); }
+  html.m .flip-text { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; font-size: 26px; line-height: 30px; }
+  html.m .flip-rule { left: 24px; right: 24px; top: auto; bottom: calc(24px + 90px + 24px); width: auto; }
+  html.m .features-hint { display: none; }
 
   /* FAQ */
-  html.m .faq { padding: 48px var(--mx) 64px; }
+  html.m .faq { padding: 80px var(--mx) 80px; }
   html.m .faq::before { background: var(--mgrid); }
-  html.m .faq-title { margin-bottom: 32px; }
-  html.m .faq-list { width: auto; margin: 0; gap: 8px; }
-  html.m .faq-q { height: auto; min-height: 56px; padding: 16px; gap: 16px; font-size: 20px; letter-spacing: -.7px; white-space: normal; line-height: 1.1; }
-  html.m .faq-a hr { margin: 0 16px; }
-  html.m .faq-a p { padding: 16px; font-size: 18px; line-height: 1.25; }
-  html.m .faq-atom-wrap { width: 160px; height: auto; margin-top: 48px; }
+  html.m .faq-title { margin-bottom: 0; }
+  html.m .faq-title::after { content: ""; display: block; height: 1px; margin: 32px 0 48px; background: rgba(17, 17, 17, .05); }
+  html.m .faq-list { width: auto; margin: 0; gap: 16px; }
+  html.m .faq-q { height: auto; min-height: 66px; padding: 20px 24px; gap: 16px; font-size: 22px; letter-spacing: -.7px; white-space: normal; line-height: 1.1; }
+  html.m .faq-a hr { margin: 0 24px; }
+  html.m .faq-a p { padding: 16px 24px 20px; font-size: 22px; line-height: 1.5; color: rgba(17, 17, 17, .4); }
+  html.m .faq-atom-wrap { width: 70vw; max-width: 300px; height: auto; margin-top: 64px; }
   html.m .faq-atom { width: 100%; height: auto; will-change: transform; }
 
   /* форма */
-  html.m .signup { padding: 48px var(--mx) 64px; }
+  html.m .signup { padding: 80px var(--mx) 64px; }
   html.m .signup-form, html.m .signup-consent, html.m .signup-submit { position: static; width: 100%; }
-  html.m .signup-form { gap: 8px; }
-  html.m .signup-field { height: 56px; line-height: 56px; padding: 0 16px; font-size: 20px; }
-  html.m .signup-consent { margin-top: 16px; gap: 12px; }
+  html.m .signup-form { gap: 16px; }
+  html.m .signup-field { height: 66px; line-height: 66px; padding: 0 24px; font-size: 22px; }
+  html.m .signup-consent { margin-top: 24px; gap: 12px; }
   html.m .signup-consent-text { width: auto; font-size: 16px; line-height: 1.25; white-space: normal; transform: none; }
-  html.m .signup-submit { height: 56px; margin-top: 32px; font-size: 20px; letter-spacing: -.7px; }
+  html.m .signup-submit { height: 70px; margin-top: 40px; font-size: 22px; letter-spacing: -.7px; }
 
   /* подвал: две колонки ссылок */
-  html.m .footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; padding: 48px var(--mx) calc(32px + var(--sb)); }
+  html.m .footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; padding: 48px 24px calc(48px + var(--sb)); }
   html.m .footer-title, html.m .footer-rule, html.m .footer-col, html.m .footer-copy { position: static; }
   html.m .footer-title, html.m .footer-rule, html.m .footer-copy, html.m .footer-col { grid-column: 1 / -1; }
-  html.m .footer-col--contact { margin-top: 32px; }
-  html.m .footer-title { font-size: 32px; line-height: 1.1; white-space: normal; }
-  html.m .footer-rule { width: 100%; margin: 32px 0; }
-  html.m .footer-col h3 { font-size: 16px; }
-  html.m .footer-col ul { margin-top: 16px; gap: 12px; }
-  html.m .footer-col a { font-size: 20px; white-space: normal; }
-  html.m .footer-copy { margin-top: 64px; font-size: 16px; }
+  html.m .footer-col--contact { margin-top: 64px; }
+  html.m .footer-title { font-size: 36px; line-height: 1.15; white-space: normal; }
+  html.m .footer-rule { width: 100%; margin: 40px 0 48px; }
+  html.m .footer-col h3 { font-size: 22px; }
+  html.m .footer-col ul { margin-top: 40px; gap: 36px; }
+  html.m .footer-col a { font-size: 22px; white-space: normal; }
+  html.m .footer-copy { margin-top: 72px; font-size: 22px; }
 
   /* cookies и уведомление — плашки у низа экрана во всю ширину */
   html.m .cookie { left: 8px; right: 8px; bottom: calc(8px + var(--sb)); width: auto; height: auto; padding: 16px; }
@@ -659,7 +661,7 @@ html.lenis body {
 <section class="about about--adv" id="advantages" aria-labelledby="adv-title">
   <h2 class="about-label cond" id="adv-title">Преимущества</h2>
   <div class="about-rule" aria-hidden="true"></div>
-  <p class="about-text">Бесплатно, без рекламы и&nbsp;случайных людей. Только проверенные профили и&nbsp;твой спорт.</p>
+  <p class="about-text">Бесплатно, без&nbsp;рекламы и&nbsp;случайных людей. Только проверенные профили и&nbsp;твой спорт.</p>
 </section>
 
 <section class="features" aria-label="Возможности приложения">
@@ -758,14 +760,13 @@ html.lenis body {
 </section>
 
 <footer class="footer" aria-labelledby="footer-title">
-  <h2 class="footer-title" id="footer-title">Оставайтесь на&nbsp;связи</h2>
+  <h2 class="footer-title" id="footer-title">До встречи на&nbsp;тренировке!</h2>
   <div class="footer-rule" aria-hidden="true"></div>
   <nav class="footer-col footer-col--social cond" aria-labelledby="footer-social">
     <h3 id="footer-social">Социальные сети</h3>
     <ul>
-      <li><a class="roll" href="#dzen" aria-label="Дзен"><span class="label" aria-hidden="true"><span class="ch"><span data-c="Д" style="--i:0">Д</span></span><span class="ch"><span data-c="з" style="--i:1">з</span></span><span class="ch"><span data-c="е" style="--i:2">е</span></span><span class="ch"><span data-c="н" style="--i:3">н</span></span></span></a></li>
-      <li><a class="roll" href="#vk" aria-label="Вконтакте"><span class="label" aria-hidden="true"><span class="ch"><span data-c="В" style="--i:0">В</span></span><span class="ch"><span data-c="к" style="--i:1">к</span></span><span class="ch"><span data-c="о" style="--i:2">о</span></span><span class="ch"><span data-c="н" style="--i:3">н</span></span><span class="ch"><span data-c="т" style="--i:4">т</span></span><span class="ch"><span data-c="а" style="--i:5">а</span></span><span class="ch"><span data-c="к" style="--i:6">к</span></span><span class="ch"><span data-c="т" style="--i:7">т</span></span><span class="ch"><span data-c="е" style="--i:8">е</span></span></span></a></li>
-      <li><a class="roll" href="#telegram" aria-label="Телеграм"><span class="label" aria-hidden="true"><span class="ch"><span data-c="Т" style="--i:0">Т</span></span><span class="ch"><span data-c="е" style="--i:1">е</span></span><span class="ch"><span data-c="л" style="--i:2">л</span></span><span class="ch"><span data-c="е" style="--i:3">е</span></span><span class="ch"><span data-c="г" style="--i:4">г</span></span><span class="ch"><span data-c="р" style="--i:5">р</span></span><span class="ch"><span data-c="а" style="--i:6">а</span></span><span class="ch"><span data-c="м" style="--i:7">м</span></span></span></a></li>
+      <li><a class="roll" href="https://dzen.ru/splav_sport?share_to=link" target="_blank" rel="noopener" aria-label="Дзен"><span class="label" aria-hidden="true"><span class="ch"><span data-c="Д" style="--i:0">Д</span></span><span class="ch"><span data-c="з" style="--i:1">з</span></span><span class="ch"><span data-c="е" style="--i:2">е</span></span><span class="ch"><span data-c="н" style="--i:3">н</span></span></span></a></li>
+      <li><a class="roll" href="https://t.me/splavathletic" target="_blank" rel="noopener" aria-label="Телеграм"><span class="label" aria-hidden="true"><span class="ch"><span data-c="Т" style="--i:0">Т</span></span><span class="ch"><span data-c="е" style="--i:1">е</span></span><span class="ch"><span data-c="л" style="--i:2">л</span></span><span class="ch"><span data-c="е" style="--i:3">е</span></span><span class="ch"><span data-c="г" style="--i:4">г</span></span><span class="ch"><span data-c="р" style="--i:5">р</span></span><span class="ch"><span data-c="а" style="--i:6">а</span></span><span class="ch"><span data-c="м" style="--i:7">м</span></span></span></a></li>
     </ul>
   </nav>
   <nav class="footer-col footer-col--contact cond" aria-labelledby="footer-contact">
@@ -2435,13 +2436,6 @@ html.lenis body {
   (() => {
     if (!window.__m) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // «Кому подойдёт»: строка в середине экрана — активная (заголовок темнеет), фото открывается один раз
-    document.querySelectorAll('.who-row').forEach((row) => {
-      new IntersectionObserver(([e]) => {
-        row.classList.toggle('is-active', e.isIntersecting);
-        if (e.isIntersecting) row.classList.add('is-shown');
-      }, { rootMargin: '-42% 0px -42% 0px' }).observe(row);
-    });
     // меню: прячется, когда листают вниз, и появляется, как только начинают листать вверх
     const nav = document.querySelector('.nav');
     let lastY = scrollY;
@@ -2456,7 +2450,10 @@ html.lenis body {
       { el: document.querySelector('.ap-globe'), rot: 120, y: -80 },
       { el: document.querySelector('.faq-atom'), rot: -90, y: -30 },
     ].filter((i) => i.el);
-    const media = document.querySelector('.media');
+    // раскрытие от центра: фото и видео открываются из середины к краям по мере прокрутки
+    // (0 — центр элемента у нижнего края экрана, 1 — в середине экрана; при прокрутке назад закрываются)
+    const reveal = [...document.querySelectorAll('.media, .who-media, .flip-front')];
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -2467,20 +2464,25 @@ html.lenis body {
         const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / vh - .5) * 2));   // −1 вверху экрана … 1 внизу
         it.el.style.transform = `translate3d(0, ${(-p * it.y).toFixed(1)}px, 0) rotate(${(-p * it.rot).toFixed(1)}deg)`;
       }
-      if (media) {
-        const r = media.getBoundingClientRect();
-        const p = Math.max(0, Math.min(1, 1 - r.top / vh));
-        media.style.transform = `scale(${(.92 + .08 * p).toFixed(4)})`;
+      for (const el of reveal) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) continue;
+        const e = ease(Math.max(0, Math.min(1, (vh - (r.top + r.height / 2)) / (vh * .5))));
+        const iy = ((1 - e) * 22).toFixed(2), ix = ((1 - e) * 10).toFixed(2);
+        el.style.clipPath = e >= 1 ? 'none' : `inset(${iy}% ${ix}% ${iy}% ${ix}% round 16px)`;
+        const img = el.querySelector('img, video.media-main');
+        if (img) img.style.transform = `scale(${(1 + (1 - e) * .12).toFixed(4)})`;
       }
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
     update();
     // «пузыри» сообщений выезжают по очереди, когда витрина появилась на экране
     const bubbles = document.querySelectorAll('.ap-bubble');
-    gsap.set(bubbles, { opacity: 0, y: 24, scale: .9, transformOrigin: '100% 50%' });
+    gsap.set(bubbles, { opacity: 0, scale: .6, transformOrigin: '50% 50%' });
     new IntersectionObserver(([e], io) => {
       if (!e.isIntersecting) return; io.disconnect();
-      gsap.to(bubbles, { opacity: 1, y: 0, scale: 1, duration: .6, ease: M3.emphIn, stagger: .35, delay: .2 });
+      gsap.to(bubbles, { opacity: 1, scale: 1, duration: .6, ease: M3.emphIn, stagger: .3, delay: .15 });
     }, { rootMargin: '0px 0px -35% 0px' }).observe(document.querySelector('.ap-wrap'));
     // подсказка: первая карточка один раз «приоткрывается», показывая, что её можно перевернуть
     const first = document.querySelector('.flip .flip-inner');
