@@ -442,6 +442,7 @@ html.lenis body {
   html.m .subtitle { position: relative; left: auto; top: auto; transform: none; margin-top: 64px; font-size: 22px; line-height: 1.5; letter-spacing: -.6px; white-space: normal; text-align: center; }
   html.m .cta { position: relative; left: auto; top: auto; width: 100%; height: 70px; margin-top: 64px; font-size: 22px; letter-spacing: -.7px; }
   html.m .hero picture { order: -1; }
+  html.m .chrome-cv { position: absolute; pointer-events: none; }
   html.m .shape { position: relative; visibility: visible; left: auto; top: auto; display: block; width: 46vw; height: auto; margin: 0 auto; will-change: transform; }
   html.m .nav { top: calc(16px + env(safe-area-inset-top, 0px)); transform: scale(var(--ns)); transform-origin: 50% 0;
              transition: transform var(--m3-medium4) var(--m3-emph); }
@@ -484,7 +485,7 @@ html.lenis body {
 
 
   /* карточки: горизонтальная лента с доводкой, переворот по тапу */
-  html.m .features { gap: 12px; padding: 0 var(--mx) 24px; overflow-x: auto; overscroll-behavior-x: contain;
+  html.m .features { gap: 12px; padding: 48px var(--mx) 80px; margin-top: -48px; overflow-x: auto; overscroll-behavior-x: contain;
                      scroll-snap-type: x mandatory; scroll-padding: 0 var(--mx); scrollbar-width: none; }
   html.m .features::-webkit-scrollbar { display: none; }
   html.m .features::after { content: ""; flex: none; width: 1px; }
@@ -494,10 +495,6 @@ html.lenis body {
   html.m .flip-num { right: 24px; top: 24px; font-size: 24px; }
   html.m .flip-text { left: 24px; right: 24px; top: auto; bottom: 24px; width: auto; font-size: 26px; line-height: 30px; }
   html.m .flip-rule { left: 24px; right: 24px; top: auto; bottom: calc(24px + 90px + 24px); width: auto; }
-  html.m .features-hint { display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0 var(--mx) 80px; background: #fff; font-size: 0; }
-  html.m .features-hint i { width: 8px; height: 8px; border-radius: 4px; background: rgba(32, 32, 32, .15);
-                            transition: width var(--m3-medium2) var(--m3-emph), background var(--m3-medium2) var(--m3-emph); }
-  html.m .features-hint i.is-on { width: 24px; background: var(--accent); }
 
   /* FAQ */
   html.m .faq { padding: 80px var(--mx) 80px; }
@@ -708,7 +705,6 @@ html.lenis body {
     </div>
   </div>
 </section>
-<p class="features-hint" aria-hidden="true"><i class="is-on"></i><i></i><i></i></p>
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <canvas class="faq-bg" aria-hidden="true"></canvas>
@@ -2367,22 +2363,36 @@ html.lenis body {
      Работает для аватара в витрине и для фото в «Кому подойдёт Splav?». */
   (() => {
     if (!window.gsap) return;
+    // холст берёт пропорции блока, фото вписывается как object-fit: cover — ничего не растягивается
+    const fit = (box, cv) => {
+      const bw = box.clientWidth, bh = box.clientHeight;
+      if (!bw || !bh) return [cv.width, cv.height];
+      const W = Math.round(Math.min(900, bw * 2)), H = Math.round(W * bh / bw);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      return [W, H];
+    };
+    const cover = (tctx, img, nw, nh) => {
+      const iw = img.naturalWidth || nw, ih = img.naturalHeight || nh, s = Math.max(nw / iw, nh / ih);
+      const sw = nw / s, sh = nh / s;
+      tctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, nw, nh);
+    };
     const pixelHover = (box, MAX, trigger = box, dIn = .5, dOut = .3) => {  // MAX — размер «пикселя» в точках холста; trigger — на что наводят
       const img = box.querySelector('img');
       const cv = box.querySelector('.px-canvas');
       if (!img || !cv) return;
       const ctx = cv.getContext('2d');
       const tmp = document.createElement('canvas'); const tctx = tmp.getContext('2d');
-      const W = cv.width, H = cv.height;
+      let W = cv.width, H = cv.height;
       const st = { p: 1 }; let shown = -1;
       const draw = () => {
         const p = Math.max(1, Math.round(st.p));
         if (p === shown) return; shown = p;
+        [W, H] = fit(box, cv);
         cv.style.opacity = p > 1 ? 1 : 0;
         if (p === 1) return;
         const nw = Math.max(1, Math.round(W / p)), nh = Math.max(1, Math.round(H / p));
         tmp.width = nw; tmp.height = nh;
-        tctx.imageSmoothingEnabled = true; tctx.drawImage(img, 0, 0, nw, nh);
+        tctx.imageSmoothingEnabled = true; cover(tctx, img, nw, nh);
         ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, W, H);
       };
       const to = (p, d, ease) => gsap.to(st, { p, duration: d, ease, overwrite: true, onUpdate: draw });
@@ -2394,12 +2404,13 @@ html.lenis body {
         const img = box.querySelector('img'), cv = box.querySelector('.px-canvas');
         if (!img || !cv) return;
         const ctx = cv.getContext('2d'), tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
-        const W = cv.width, H = cv.height, st = { p: 28 };
+        let W = cv.width, H = cv.height; const st = { p: 28 };
         const draw = () => {
           const p = Math.max(1, Math.round(st.p));
           cv.style.opacity = p > 1 ? 1 : 0; if (p === 1) return;
+          [W, H] = fit(box, cv);
           tmp.width = Math.max(1, Math.round(W / p)); tmp.height = Math.max(1, Math.round(H / p));
-          tctx.imageSmoothingEnabled = true; tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+          tctx.imageSmoothingEnabled = true; cover(tctx, img, tmp.width, tmp.height);
           ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0, W, H);
         };
         const go = () => { draw(); gsap.to(st, { p: 1, duration: .9, ease: M3.emphIn, overwrite: true, onUpdate: draw }); };
@@ -2450,14 +2461,6 @@ html.lenis body {
       new IntersectionObserver(([e]) => row.classList.toggle('is-active', e.isIntersecting),
         { rootMargin: '-38% 0px -38% 0px' }).observe(row);
     });
-    // карточки: точки под лентой показывают, какая карточка на экране и что дальше есть ещё
-    const feat = document.querySelector('.features'), dots = [...document.querySelectorAll('.features-hint i')];
-    if (feat && dots.length) feat.addEventListener('scroll', () => {
-      const cards = [...feat.querySelectorAll('.flip')], mid = feat.scrollLeft + feat.clientWidth / 2;
-      let k = 0, best = 1e9;
-      cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; } });
-      dots.forEach((d, i) => d.classList.toggle('is-on', i === k));
-    }, { passive: true });
     // меню: прячется, когда листают вниз, и появляется, как только начинают листать вверх
     const nav = document.querySelector('.nav');
     let lastY = scrollY;
@@ -2466,26 +2469,51 @@ html.lenis body {
       if (Math.abs(d) > 6) { nav.classList.toggle('is-hidden', d > 0 && y > 120); lastY = y; }
     }, { passive: true });
     if (reduce || !window.gsap) return;
-    // хромированные фигуры вращаются и смещаются вслед за прокруткой (без WebGL — экономим батарею)
-    const items = [
-      { el: document.querySelector('.hero .shape'), rot: 90, y: -60 },
-      { el: document.querySelector('.ap-globe'), rot: 120, y: -80 },
-      { el: document.querySelector('.faq-atom'), rot: -90, y: -30 },
-    ].filter((i) => i.el);
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const vh = innerHeight;
-      for (const it of items) {
-        const r = it.el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) continue;
-        const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / vh - .5) * 2));   // −1 вверху экрана … 1 внизу
-        it.el.style.transform = `translate3d(0, ${(-p * it.y).toFixed(1)}px, 0) rotate(${(-p * it.rot).toFixed(1)}deg)`;
+    // хромированные фигуры: стоят на месте и вращаются вокруг своей оси с одной скоростью (оборот за 30 с);
+    // свет «студии» неподвижен — мягкий блик плавно скользит по металлу, пока фигура поворачивается
+    const chrome = ['.hero .shape', '.ap-globe', '.faq-atom'].map((s) => document.querySelector(s)).filter(Boolean);
+    const TURN = 30, DPR = Math.min(devicePixelRatio || 1, 2);
+    const layers = chrome.map((img) => {
+      const cv = document.createElement('canvas');
+      cv.className = 'chrome-cv'; cv.setAttribute('aria-hidden', 'true');
+      img.offsetParent.appendChild(cv);
+      const L = { img, cv, ctx: cv.getContext('2d'), on: false };
+      const place = () => {
+        const w = img.offsetWidth, h = img.offsetHeight, pad = Math.ceil(Math.hypot(w, h) - Math.min(w, h)) / 2 + 2;
+        let x = 0, y = 0, n = img;
+        while (n && n !== img.offsetParent) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+        Object.assign(cv.style, { left: `${x - pad}px`, top: `${y - pad}px`, width: `${w + 2 * pad}px`, height: `${h + 2 * pad}px`,
+          zIndex: getComputedStyle(img).zIndex });
+        cv.width = Math.round((w + 2 * pad) * DPR); cv.height = Math.round((h + 2 * pad) * DPR);
+        L.w = w; L.h = h;
+      };
+      L.place = place;
+      const ready = () => { place(); img.style.visibility = 'hidden'; };
+      if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
+      new IntersectionObserver(([e]) => { L.on = e.isIntersecting; }, { rootMargin: '100px' }).observe(cv);
+      return L;
+    });
+    addEventListener('resize', () => layers.forEach((L) => L.place()));
+    const t0 = performance.now();
+    const spin = (now) => {
+      const t = (now - t0) / 1000, a = (t / TURN) * Math.PI * 2;
+      for (const L of layers) {
+        if (!L.on || !L.w) continue;
+        const { ctx, cv } = L, W = cv.width, H = cv.height, w = L.w * DPR, h = L.h * DPR;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, W, H);
+        ctx.translate(W / 2, H / 2); ctx.rotate(a);
+        ctx.imageSmoothingQuality = 'high'; ctx.drawImage(L.img, -w / 2, -h / 2, w, h);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        // блик: широкая мягкая полоса, медленно ходит по диагонали (свет не вращается вместе с фигурой)
+        const k = .5 + .5 * Math.sin(t * Math.PI * 2 / 9), x0 = W * (-.6 + 1.6 * k);
+        const g = ctx.createLinearGradient(x0 - W * .45, 0, x0 + W * .45, H * .6);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       }
+      requestAnimationFrame(spin);
     };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update);
-    update();
+    requestAnimationFrame(spin);
     // «пузыри» сообщений выезжают по очереди, когда витрина появилась на экране
     const bubbles = document.querySelectorAll('.ap-bubble');
     gsap.set(bubbles, { opacity: 0, scale: .6, transformOrigin: '50% 50%' });
